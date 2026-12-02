@@ -15,6 +15,8 @@
 
 ---
 
+> **项目状态（2026-12-03）：暂停主动维护。**随着相关社区生态的发展，作者个人目前使用 Magpie 及其 WorkBuddy 社区插件即可满足主要需求，因此暂停 ProxyDeck 的主动开发与常规上游适配。仓库、源码和现有发行版继续保留；上游变化可能影响功能可用性，暂停期间不承诺问题响应时限或兼容更新。详见[项目状态说明](https://github.com/Amer-CN/proxydeck/issues/2)；Magpie 用户可查看 [Magpie](https://github.com/yetone/magpie) 与 [WorkBuddy 社区插件](https://github.com/magpie-community/plugins/tree/main/packages/workbuddy)。这基于作者个人需求，不代表 Magpie 替代 ProxyDeck 的所有平台功能。
+
 你有 CommandCode、团结（Codely）、WorkBuddy（腾讯 CodeBuddy）的订阅，但它们
 只能在自家客户端里用？**ProxyDeck 把这些订阅统一转成本地 OpenAI 兼容接口**
 （`http://127.0.0.1:55990/v1`），Codex、Cursor、任何支持自定义 Base URL 的
