@@ -38,6 +38,38 @@ function runCli(root) {
   return spawnSync(process.execPath, [path.resolve(__dirname, '..', 'check-changelog.cjs'), '--root', root], { encoding: 'utf8' });
 }
 
+function assertFinalChangelogGateOrdering(script) {
+  script = script.replace(/\r\n/g, '\n');
+  const releaseMarker = '# -- 0. release gates (FINAL only)';
+  const releaseSection = script.indexOf(releaseMarker);
+  assert.notEqual(releaseSection, -1, 'release-gate section marker must exist');
+  const finalStart = script.indexOf('if ($Final) {', releaseSection);
+  const finalEndMarker = script.includes('\n}\n\n# -- 1. cargo build')
+    ? '\n}\n\n# -- 1. cargo build'
+    : '\n}\n\n$cargoArgList';
+  const finalEnd = script.indexOf(finalEndMarker, finalStart);
+  assert.notEqual(finalStart, -1, 'release-gate if ($Final) block must exist');
+  assert.notEqual(finalEnd, -1, 'release-gate if ($Final) block must have a stable end marker');
+
+  const gate = script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')");
+  assert.notEqual(gate, -1, 'Final changelog CLI invocation must exist');
+  assert.ok(gate > finalStart && gate < finalEnd, 'CHANGELOG CLI must be inside the -Final release-gate block');
+
+  const cargoProbe = script.indexOf('$cargo = Get-Command cargo');
+  assert.notEqual(cargoProbe, -1, 'cargo command-availability probe must exist');
+  assert.ok(gate < cargoProbe, 'CHANGELOG CLI must precede cargo command resolution');
+
+  const operational = [
+    script.indexOf('& cargo test -p rs-gui'),
+    script.indexOf("@('build', '--release'"),
+    script.indexOf('& cargo @cargoArgList'),
+    script.indexOf('Copy-Item -LiteralPath $exe'),
+    script.indexOf("@('clean')"),
+  ];
+  assert.ok(operational.every((index) => index !== -1), 'expected release test, build, copy and cleanup operations in build-rs.ps1');
+  assert.ok(operational.every((index) => gate < index), 'CHANGELOG CLI gate must precede build/test/copy/cleanup');
+}
+
 test('accepts a bullet of exactly 40 Unicode code points and rejects 41', () => {
   assert.equal(validate(`${intro}- ${'a'.repeat(40)}`).ok, true);
   const tooLong = validate(`${intro}- ${'a'.repeat(41)}`);
@@ -131,16 +163,20 @@ test('CLI reports missing changelog with a file and line diagnostic', (t) => {
   assert.match(result.stderr, /CHANGELOG\.md:\d+/);
 });
 
-test('Final mode runs changelog CLI before the first cargo, build, copy, or cleanup operation', () => {
+test('Final mode scopes changelog CLI inside -Final and runs it before cargo/build/copy/cleanup', () => {
   const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8');
-  const gate = script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')");
-  assert.notEqual(gate, -1, 'Final changelog CLI invocation must exist');
-  const operational = [
-    script.indexOf("@('build', '--release'"),
-    script.indexOf('& cargo @cargoArgList'),
-    script.indexOf('Copy-Item -LiteralPath $exe'),
-    script.indexOf("@('clean')"),
-  ].filter((index) => index !== -1);
-  assert.ok(operational.length >= 3, 'expected build, copy and cleanup operations in build-rs.ps1');
-  assert.ok(operational.every((index) => gate < index), 'CHANGELOG CLI gate must precede build/copy/cleanup');
+  assertFinalChangelogGateOrdering(script);
+});
+
+test('static gate test rejects a changelog invocation moved outside -Final', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8').replace(/\r\n/g, '\n');
+  const releaseMarker = '# -- 0. release gates (FINAL only)';
+  const gateStart = script.indexOf("  $node = Get-Command node", script.indexOf(releaseMarker));
+  const gateEnd = script.indexOf('  Write-Host "[0/5] release gates', gateStart);
+  assert.ok(gateStart > -1 && gateEnd > gateStart, 'gate block must be present for mutation fixture');
+  const gateBlock = script.slice(gateStart, gateEnd);
+  const moved = script
+    .replace(gateBlock, '')
+    .replace(releaseMarker, `${gateBlock}${releaseMarker}`);
+  assert.throws(() => assertFinalChangelogGateOrdering(moved), /inside the -Final release-gate block/);
 });

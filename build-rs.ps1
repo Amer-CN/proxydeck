@@ -146,10 +146,6 @@ else { $cleanupText = 'keep target dir' }
 Write-Host ("cleanup     : {0}" -f $cleanupText)
 Write-Host ""
 
-# -- 1. cargo build -----------------------------------------------------------
-$cargo = Get-Command cargo -ErrorAction SilentlyContinue
-if (-not $cargo) { Write-Host "[failed] cargo not on PATH" -ForegroundColor Red; exit 1 }
-
 # -- 0. release gates (FINAL only) --------------------------------------------
 # Why here: the version strings live in 14 hand-copied anchors (ui.html 6 + version.rc
 # 4 + README + CHANGELOG + CLAUDE.md + APP_VERSION). 2026-11-24 retro found CLAUDE.md
@@ -177,6 +173,10 @@ if ($Final) {
     Pop-Location
   }
 }
+
+# -- 1. cargo build -----------------------------------------------------------
+$cargo = Get-Command cargo -ErrorAction SilentlyContinue
+if (-not $cargo) { Write-Host "[failed] cargo not on PATH" -ForegroundColor Red; exit 1 }
 
 $cargoArgList = @('build', '--release', '--bin', 'rs-gui') + $CargoArgs
 Write-Host ("[1/5] cargo {0}" -f ($cargoArgList -join ' '))
