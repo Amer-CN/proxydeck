@@ -1,4 +1,4 @@
-# T13 夹具测试：sync-ui.ps1 的红→绿、幂等与「只改明确文件」。
+﻿# T13 夹具测试：sync-ui.ps1 的红→绿、幂等与「只改明确文件」。
 # 用法：pwsh -File tools/tests/sync-ui.tests.ps1
 param([string]$Root = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 

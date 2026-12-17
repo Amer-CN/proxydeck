@@ -1,4 +1,4 @@
-# verify-cognitive-contracts.ps1 —— A01–A12 唯一验收入口。
+﻿# verify-cognitive-contracts.ps1 —— A01–A12 唯一验收入口。
 #
 # 固定映射（缺目标、缺用例、零扫描、出现 SKIP 或非零退出码 = 失败）：
 #   A01 rs-codebuddy stream_head_contract      A07 node ui-state（区域/防过期）
