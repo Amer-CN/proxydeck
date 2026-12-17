@@ -1,0 +1,146 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+let validateLatestChangelog;
+try {
+  ({ validateLatestChangelog } = require('../check-changelog.cjs'));
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND') throw error;
+  validateLatestChangelog = () => ({ ok: false, errors: ['checker not implemented'] });
+}
+
+const APP_VERSION = 'v4.11.0';
+const intro = `## ${APP_VERSION} · 示例标题\n\n### 🚀 新功能\n\n`;
+const valid = `${intro}- 做一件事情\n\n### ✨ 体验优化\n\n- 优化一件事情\n\n### 🐛 Bug 修复\n`;
+
+function titles(n, title = `## ${APP_VERSION} · 示例标题`) {
+  return Array.from({ length: n }, (_, i) => i === 0 ? title : `## v4.10.${i} · 历史`).join('\n\n');
+}
+
+function validate(body, version = APP_VERSION) {
+  return validateLatestChangelog(body, version);
+}
+
+function makeRepo({ changelog = valid, declarations = 'pub const APP_VERSION: &str = "v4.11.0";' } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-changelog-'));
+  fs.mkdirSync(path.join(root, 'rs-gui', 'src'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), changelog);
+  fs.writeFileSync(path.join(root, 'rs-gui', 'src', 'lib.rs'), declarations);
+  return root;
+}
+
+function runCli(root) {
+  return spawnSync(process.execPath, [path.resolve(__dirname, '..', 'check-changelog.cjs'), '--root', root], { encoding: 'utf8' });
+}
+
+test('accepts a bullet of exactly 40 Unicode code points and rejects 41', () => {
+  assert.equal(validate(`${intro}- ${'a'.repeat(40)}`).ok, true);
+  const tooLong = validate(`${intro}- ${'a'.repeat(41)}`);
+  assert.equal(tooLong.ok, false);
+  assert.match(tooLong.errors.join('\n'), /40/);
+});
+
+test('uses Unicode code points for emoji bullet length', () => {
+  assert.equal(validate(`${intro}- ${'😀'.repeat(40)}`).ok, true);
+  assert.equal(validate(`${intro}- ${'😀'.repeat(41)}`).ok, false);
+});
+
+test('requires one through five items in a version block', () => {
+  assert.equal(validate(`${intro}- one`).ok, true);
+  assert.equal(validate(`${intro}- 0\n- 1\n- 2\n\n### ✨ 体验优化\n\n- 3\n- 4`).ok, true);
+  assert.equal(validate(intro).ok, false);
+  assert.equal(validate(`${intro}${Array.from({ length: 6 }, (_, i) => `- ${i}`).join('\n')}`).ok, false);
+});
+
+test('allows empty legal categories alongside items, with section limit zero through three', () => {
+  assert.equal(validate(`${intro}### ✨ 体验优化\n\n- only item\n\n### 🐛 Bug 修复\n`).ok, true);
+  assert.equal(validate(`${intro}${Array.from({ length: 3 }, (_, i) => `- ${i}`).join('\n')}`).ok, true);
+  assert.equal(validate(`${intro}${Array.from({ length: 4 }, (_, i) => `- ${i}`).join('\n')}`).ok, false);
+});
+
+test('rejects duplicate and illegal categories', () => {
+  assert.equal(validate(`${intro}- item\n\n### 🚀 新功能\n\n- again`).ok, false);
+  assert.equal(validate(`${intro}- item\n\n### Other\n\n- other`).ok, false);
+});
+
+test('accepts LF and CRLF line endings identically', () => {
+  assert.equal(validate(valid).ok, true);
+  assert.equal(validate(valid.replace(/\n/g, '\r\n')).ok, true);
+});
+
+test('ignores invalid historical blocks but rejects malformed current content', () => {
+  const history = `${valid}\n\n## v4.10.0 · Old\n\n### 🚀 新功能\n\n- ${'x'.repeat(80)}\n- another\n- third\n- fourth`;
+  assert.equal(validate(history).ok, true);
+  assert.equal(validate(`${intro}- item\n  - nested`).ok, false);
+  assert.equal(validate(`${intro}- item\n\n\`\`\`js\ncode\n\`\`\``).ok, false);
+  assert.equal(validate(`${intro}- item\nunknown text`).ok, false);
+});
+
+test('requires an exact valid app version and title matching it', () => {
+  const good = validate(valid, APP_VERSION);
+  assert.equal(good.ok, true);
+  assert.equal(validate(valid, '').ok, false);
+  assert.equal(validate(valid, '4.11.0').ok, false);
+  assert.equal(validate('### 🚀 新功能\n\n- item', APP_VERSION).ok, false);
+  assert.equal(validate(`${valid}\n\n## v4.11.0 · duplicate\n\n### 🚀 新功能\n\n- again`, APP_VERSION).ok, false);
+  assert.equal(validate(valid.replace('v4.11.0', 'v4.11.x'), APP_VERSION).ok, false);
+  assert.equal(validate(valid.replace('v4.11.0', 'v4.10.9'), APP_VERSION).ok, false);
+});
+
+test('CLI requires one APP_VERSION declaration and reports file and line', (t) => {
+  const missing = makeRepo({ declarations: 'pub const OTHER: &str = "v4.11.0";' });
+  t.after(() => fs.rmSync(missing, { recursive: true, force: true }));
+  const result = runCli(missing);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /rs-gui[\\/]src[\\/]lib\.rs:\d+/);
+
+  const repeated = makeRepo({ declarations: 'pub const APP_VERSION: &str = "v4.11.0";\npub const APP_VERSION: &str = "v4.11.0";' });
+  t.after(() => fs.rmSync(repeated, { recursive: true, force: true }));
+  const repeatedResult = runCli(repeated);
+  assert.equal(repeatedResult.status, 1);
+  assert.match(repeatedResult.stderr, /rs-gui[\\/]src[\\/]lib\.rs:\d+/);
+
+  const malformed = makeRepo({ declarations: 'pub const APP_VERSION: &str = "v4.11.x";' });
+  t.after(() => fs.rmSync(malformed, { recursive: true, force: true }));
+  const malformedResult = runCli(malformed);
+  assert.equal(malformedResult.status, 1);
+  assert.match(malformedResult.stderr, /rs-gui[\\/]src[\\/]lib\.rs:\d+/);
+});
+
+test('CLI succeeds for a valid temporary repo and does not mutate inputs', (t) => {
+  const root = makeRepo();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, 'CHANGELOG.md');
+  const before = fs.readFileSync(file);
+  const result = runCli(root);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(fs.readFileSync(file), before);
+});
+
+test('CLI reports missing changelog with a file and line diagnostic', (t) => {
+  const root = makeRepo();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.rmSync(path.join(root, 'CHANGELOG.md'));
+  const result = runCli(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /CHANGELOG\.md:\d+/);
+});
+
+test('Final mode runs changelog CLI before the first cargo, build, copy, or cleanup operation', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8');
+  const gate = script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')");
+  assert.notEqual(gate, -1, 'Final changelog CLI invocation must exist');
+  const operational = [
+    script.indexOf("@('build', '--release'"),
+    script.indexOf('& cargo @cargoArgList'),
+    script.indexOf('Copy-Item -LiteralPath $exe'),
+    script.indexOf("@('clean')"),
+  ].filter((index) => index !== -1);
+  assert.ok(operational.length >= 3, 'expected build, copy and cleanup operations in build-rs.ps1');
+  assert.ok(operational.every((index) => gate < index), 'CHANGELOG CLI gate must precede build/copy/cleanup');
+});

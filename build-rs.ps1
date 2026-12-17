@@ -157,6 +157,14 @@ if (-not $cargo) { Write-Host "[failed] cargo not on PATH" -ForegroundColor Red;
 # runs them at the one moment it matters: packaging. So -Final refuses to build when
 # the anchors disagree. See rs-gui/tests/release_sync.rs and docs/retro-2026-11-24.md.
 if ($Final) {
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if (-not $node) { Write-Host "[failed] node not on PATH" -ForegroundColor Red; exit 1 }
+  Write-Host "[0/5] CHANGELOG gate (node tools/check-changelog.cjs --root $root)"
+  & node (Join-Path $root 'tools/check-changelog.cjs') --root $root
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ("[failed] CHANGELOG gate exit {0}: fix CHANGELOG.md before packaging" -f $LASTEXITCODE) -ForegroundColor Red
+    exit 1
+  }
   Write-Host "[0/5] release gates (cargo test -p rs-gui --test release_sync --test ui_html)"
   Push-Location $root
   try {
