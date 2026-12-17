@@ -7,8 +7,14 @@ on:
       - 'CLAUDE.md'
       - 'CHANGELOG.md'
       - 'README.md'
+      - '**/*.md'
       - 'app/ui.html'
       - 'build-rs.ps1'
+      - 'Cargo.toml'
+      - 'rs-*/README.md'
+      - 'plugins/*/README.md'
+      - 'plugins/codebuddy2api/Dockerfile'
+      - 'rs-opencode/src/discover.rs'
       - 'rs-gui/src/lib.rs'
       - 'rs-gui/src/uihtml.rs'
       - 'rs-gui/ui.html'
@@ -16,6 +22,7 @@ on:
       - 'rs-gui/tests/ui_html.rs'
       - 'rs-gui/version.rc'
       - 'tools/**'
+      - 'tools/tests/module-doc-contracts.test.cjs'
       - '.github/workflows/agent-text-contracts.yml'
   push:
     paths:
@@ -23,8 +30,14 @@ on:
       - 'CLAUDE.md'
       - 'CHANGELOG.md'
       - 'README.md'
+      - '**/*.md'
       - 'app/ui.html'
       - 'build-rs.ps1'
+      - 'Cargo.toml'
+      - 'rs-*/README.md'
+      - 'plugins/*/README.md'
+      - 'plugins/codebuddy2api/Dockerfile'
+      - 'rs-opencode/src/discover.rs'
       - 'rs-gui/src/lib.rs'
       - 'rs-gui/src/uihtml.rs'
       - 'rs-gui/ui.html'
@@ -32,6 +45,7 @@ on:
       - 'rs-gui/tests/ui_html.rs'
       - 'rs-gui/version.rc'
       - 'tools/**'
+      - 'tools/tests/module-doc-contracts.test.cjs'
       - '.github/workflows/agent-text-contracts.yml'
   workflow_dispatch:
 
@@ -59,3 +73,4 @@ jobs:
           node tools/verify-agent-text.cjs --root .
           node --test tools/tests/verify-agent-text.test.cjs
           node --test tools/tests/check-changelog.test.cjs
+          node --test tools/tests/module-doc-contracts.test.cjs

@@ -108,7 +108,7 @@ POST .../v2/execute                                             → SSE
 | `COMATE_TRANSPORT` | `cloud`（默认）/ `zulu` |
 | `COMATE_LICENSE` | 指定 license |
 | `COMATE_CLOUD_BASE` | 改云入口（契约测试用） |
-| `COMATE_PLUGIN_VERSION` | 默认 `zulucli-1.8.1`，Comate 更新后跟着改 |
+| `COMATE_PLUGIN_VERSION` | 自动读取本机 IDE 扩展版本；未检测到时回退 `zulucli-4.13.4` |
 | `COMATE_CWD` / `COMATE_MODE` | **仅 zulu 路线**：钉死工作目录 / 模式（Ask 只读） |
 | `COMATE_ZULU` | **仅 zulu 路线**：zulu CLI 路径覆盖 |
 

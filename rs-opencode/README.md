@@ -1,6 +1,6 @@
 # rs-opencode
 
-ProxyDeck 的 OpenCode 插件（测试端口 **8784**）。把用户机器上真实的 `opencode serve`
+ProxyDeck 的 OpenCode 插件（GUI 注册端口 **8784**；本地隔离测试请用 **18784**）。把用户机器上真实的 `opencode serve`
 翻成本地 OpenAI 兼容接口，**不打包 opencode 本体**，Rust 侧只做协议翻译。
 
 当前范围：纯文本对话、按请求的 MCP 工具桥接、GUI 甲板与一键安装均已接入；插件只翻译
@@ -12,20 +12,20 @@ ProxyDeck 的 OpenCode 插件（测试端口 **8784**）。把用户机器上真
 # 1) 用环境变量指定 opencode（测试/便携）
 $env:PROXYDECK_OPENCODE_EXE = 'E:\Temp\ocv2\package\bin\opencode.exe'
 
-# 2) 起插件（默认 127.0.0.1:8784）
-cargo run -p rs-opencode -- --plugin-opencode --port 8784
+# 2) 起隔离测试实例（避免占用 GUI 注册端口 8784）
+cargo run -p rs-opencode -- --plugin-opencode --port 18784
 
 # 3) 打开接口
-curl http://127.0.0.1:8784/health
-curl http://127.0.0.1:8784/v1/models
+curl http://127.0.0.1:18784/health
+curl http://127.0.0.1:18784/v1/models
 ```
 
 ```powershell
 # 非流式
-curl -H 'content-type: application/json' -d '{"model":"opencode/deepseek-v4.1-flash-free","messages":[{"role":"user","content":"hi"}]}' http://127.0.0.1:8784/v1/chat/completions
+curl -H 'content-type: application/json' -d '{"model":"opencode/deepseek-v4.1-flash-free","messages":[{"role":"user","content":"hi"}]}' http://127.0.0.1:18784/v1/chat/completions
 
 # 流式
-curl -N -H 'content-type: application/json' -d '{"messages":[{"role":"user","content":"hi"}],"stream":true}' http://127.0.0.1:8784/v1/chat/completions
+curl -N -H 'content-type: application/json' -d '{"messages":[{"role":"user","content":"hi"}],"stream":true}' http://127.0.0.1:18784/v1/chat/completions
 ```
 
 ## opencode 定位顺序

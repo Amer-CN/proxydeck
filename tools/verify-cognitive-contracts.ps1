@@ -101,6 +101,7 @@ Invoke-Step 'A12' $cargo @('test','-p','rs-proxy','--locked','--test','live_stre
 Invoke-Step 'AGENT-TEXT' $node @('tools/verify-agent-text.cjs','--root',$Root) @() 0 @('verify-agent-text: OK')
 Invoke-Step 'AGENT-TEXT-TEST' $node @('--test','tools/tests/verify-agent-text.test.cjs') @() 0 @('ℹ fail 0')
 Invoke-Step 'RELEASE-GATE-STATIC' $node @('--test','tools/tests/check-changelog.test.cjs') @() 0 @('ℹ fail 0')
+Invoke-Step 'MODULE-DOC-CONTRACTS' $node @('--test','tools/tests/module-doc-contracts.test.cjs') @() 0 @('ℹ fail 0')
 Invoke-Step 'CLEAN-TREE' 'pwsh' @('-NoProfile','-File','tools/check-clean-tree.ps1','-Root',$Root) @() 0 @('CLEAN: git status is empty')
 Invoke-Step 'CLEAN-TREE-SELFTEST' 'pwsh' @('-NoProfile','-File','tools/tests/check-clean-tree.tests.ps1','-Root',$Root) @() 0 @('check-clean-tree tests: 16/16 passed')
 Invoke-Step 'BUILD-RS-GATE-FIXTURE' 'pwsh' @('-NoProfile','-File','tools/tests/build-rs-final-gate.tests.ps1','-Root',$Root) @() 0 @('dirty=refused before markers; clean=release tests reached')

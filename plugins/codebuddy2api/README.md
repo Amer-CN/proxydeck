@@ -352,11 +352,8 @@ docker run -d --name workbuddy2api -p 8787:8787 \
 
 ## 模型列表
 
-当前内置默认模型列表：
-
-`glm-5.2`、`glm-5.1`、`glm-5v-turbo`、`kimi-k2.7`、`kimi-k2.6`、`kimi-k2.5`、`deepseek-v4-pro`、`deepseek-v4-flash`、`minimax-m3-pay`、`hy3-preview-agent`、`auto`
-
-具体能不能用，取决于你的 WorkBuddy / CodeBuddy 订阅。
+`/v1/models` 不固定返回一个静态可用清单：服务会并行探测源码中的候选模型池，返回探测可用项，
+并缓存一小时；只有整池探测都失败时才回退到候选池。上游接受情况仍取决于你的 WorkBuddy / CodeBuddy 订阅。
 
 ---
 
@@ -369,6 +366,9 @@ workbuddy2api/
 ├── responses_projection.py
 ├── anthropic_adapter.py
 ├── desensitize.py
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
 ├── codex-codebuddy.example.toml
 ├── test_responses_adapter.py
 ├── test_anthropic_adapter.py

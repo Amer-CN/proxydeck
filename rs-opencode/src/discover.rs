@@ -11,7 +11,8 @@
 //! 4. PATH 上的 `opencode`
 //! 5. 都没有 → 调用方把 `/health` 报 `opencode_not_installed`
 //!
-//! attach 模式（`--attach`）才读 `service.json`；默认永远自己 spawn，避免干扰用户的 TUI。
+//! 默认先尝试接管已经运行的服务：读取 `service.json` 并探活；只有 `--no-attach` 才跳过接管。
+//! 没有可接管的服务或探活失败时才自行 spawn。
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
