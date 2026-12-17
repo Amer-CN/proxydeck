@@ -98,6 +98,12 @@ Invoke-Step 'A12' $cargo @('test','-p','rs-proxy','--locked','--test','live_stre
     @('chat_stream_delivers_first_frame_before_upstream_finishes','anthropic_stream_delivers_message_start_before_upstream_finishes') 5
 
 # ---- 工具与合同门禁 ----
+Invoke-Step 'AGENT-TEXT' $node @('tools/verify-agent-text.cjs','--root',$Root) @() 0 @('verify-agent-text: OK')
+Invoke-Step 'AGENT-TEXT-TEST' $node @('--test','tools/tests/verify-agent-text.test.cjs') @() 0 @('ℹ fail 0')
+Invoke-Step 'RELEASE-GATE-STATIC' $node @('--test','tools/tests/check-changelog.test.cjs') @() 0 @('ℹ fail 0')
+Invoke-Step 'CLEAN-TREE' 'pwsh' @('-NoProfile','-File','tools/check-clean-tree.ps1','-Root',$Root) @() 0 @('CLEAN: git status is empty')
+Invoke-Step 'CLEAN-TREE-SELFTEST' 'pwsh' @('-NoProfile','-File','tools/tests/check-clean-tree.tests.ps1','-Root',$Root) @() 0 @('check-clean-tree tests: 16/16 passed')
+Invoke-Step 'BUILD-RS-GATE-FIXTURE' 'pwsh' @('-NoProfile','-File','tools/tests/build-rs-final-gate.tests.ps1','-Root',$Root) @() 0 @('dirty=refused before markers; clean=release tests reached')
 Invoke-Step 'UI-SYNC' 'pwsh' @('-NoProfile','-File','tools/sync-ui.ps1','-Root',$Root,'-Check') @() 0 @('OK sha256=')
 Invoke-Step 'SYNC-SELFTEST' 'pwsh' @('-NoProfile','-File','tools/tests/sync-ui.tests.ps1','-Root',$Root) @() 0 @('sync-ui tests: 4/4 passed')
 Invoke-Step 'UI-JS' $node @('tools/check-ui-js.cjs') @() 0 @('个内联脚本语法通过')

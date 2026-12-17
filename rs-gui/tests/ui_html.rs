@@ -6,6 +6,7 @@
 //!   * 内嵌字节 = 仓库里 `app/ui.html` 的当前内容（逐字节）
 
 use std::path::Path;
+use std::process::Command;
 
 #[test]
 fn embedded_ui_html_is_byte_identical_to_app_ui_html() {
@@ -32,6 +33,34 @@ fn embedded_ui_html_is_byte_identical_to_app_ui_html() {
     );
     assert_eq!(rs_gui::uihtml::UI_HTML_LEN, app_bytes.len());
     assert_eq!(rs_gui::uihtml::embedded_sha256(), rs_gui::uihtml::UI_HTML_SHA256);
+}
+
+#[test]
+fn committed_app_ui_blob_matches_recorded_hash_and_length() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("rs-gui should have a parent directory");
+    let output = Command::new("git")
+        .args(["show", "HEAD:app/ui.html"])
+        .current_dir(root)
+        .output()
+        .expect("run git show HEAD:app/ui.html");
+    assert!(
+        output.status.success(),
+        "git show HEAD:app/ui.html failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    assert_eq!(
+        rs_gui::uihtml::sha256_hex(&output.stdout),
+        rs_gui::uihtml::UI_HTML_SHA256,
+        "UI_HTML_SHA256 must describe the raw committed Git blob, not a checkout-converted file"
+    );
+    assert_eq!(
+        rs_gui::uihtml::UI_HTML_LEN,
+        output.stdout.len(),
+        "UI_HTML_LEN must describe the raw committed Git blob"
+    );
 }
 
 /// 界面用到的桥面**必须**被我们提供的绑定覆盖（反向漏网的才是事故：

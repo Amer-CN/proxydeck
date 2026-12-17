@@ -43,17 +43,17 @@ function assertFinalChangelogGateOrdering(script) {
   const releaseMarker = '# -- 0. release gates (FINAL only)';
   const releaseSection = script.indexOf(releaseMarker);
   assert.notEqual(releaseSection, -1, 'release-gate section marker must exist');
-  const finalStart = script.indexOf('if ($Final) {', releaseSection);
+  const finalStart = script.indexOf('if ($Final -or $TestReleaseGates) {', releaseSection);
   const finalEndMarker = script.includes('\n}\n\n# -- 1. cargo build')
     ? '\n}\n\n# -- 1. cargo build'
     : '\n}\n\n$cargoArgList';
   const finalEnd = script.indexOf(finalEndMarker, finalStart);
-  assert.notEqual(finalStart, -1, 'release-gate if ($Final) block must exist');
+  assert.notEqual(finalStart, -1, 'release-gate if ($Final -or $TestReleaseGates) block must exist');
   assert.notEqual(finalEnd, -1, 'release-gate if ($Final) block must have a stable end marker');
 
   const gate = script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')");
   assert.notEqual(gate, -1, 'Final changelog CLI invocation must exist');
-  assert.ok(gate > finalStart && gate < finalEnd, 'CHANGELOG CLI must be inside the -Final release-gate block');
+  assert.ok(gate > finalStart && gate < finalEnd, 'CHANGELOG CLI must be inside the Final release-gate block');
 
   const cargoProbe = script.indexOf('$cargo = Get-Command cargo');
   assert.notEqual(cargoProbe, -1, 'cargo command-availability probe must exist');
@@ -68,6 +68,26 @@ function assertFinalChangelogGateOrdering(script) {
   ];
   assert.ok(operational.every((index) => index !== -1), 'expected release test, build, copy and cleanup operations in build-rs.ps1');
   assert.ok(operational.every((index) => gate < index), 'CHANGELOG CLI gate must precede build/test/copy/cleanup');
+}
+
+function assertFinalCleanTreeGateOrdering(script) {
+  script = script.replace(/\r\n/g, '\n');
+  const cleanGate = script.indexOf('& pwsh -NoProfile -File $cleanTreeGate -Root $root');
+  assert.notEqual(cleanGate, -1, 'Final clean-tree gate invocation must exist');
+  const finalCondition = script.lastIndexOf('if ($Final -or $TestReleaseGates) {', cleanGate);
+  assert.notEqual(finalCondition, -1, 'clean-tree gate must be conditional on Final or its isolated test mode');
+
+  const operational = [
+    script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')"),
+    script.indexOf("& node (Join-Path $root 'tools/verify-agent-text.cjs')"),
+    script.indexOf('& cargo test -p rs-gui --locked --test release_sync --test ui_html'),
+    script.indexOf("@('build', '--release'"),
+    script.indexOf('Copy-Item -LiteralPath $exe'),
+    script.indexOf("@('clean')"),
+  ];
+  assert.ok(operational.every((index) => index !== -1), 'expected test/build/copy/cleanup operations in build-rs.ps1');
+  assert.ok(operational.every((index) => cleanGate < index), 'clean-tree gate must precede tests/build/copy/cleanup');
+  assert.ok(cleanGate < script.indexOf('$env:CARGO_TARGET_DIR'), 'clean-tree gate must precede target-dir resolution');
 }
 
 test('accepts a bullet of exactly 40 Unicode code points and rejects 41', () => {
@@ -168,15 +188,71 @@ test('Final mode scopes changelog CLI inside -Final and runs it before cargo/bui
   assertFinalChangelogGateOrdering(script);
 });
 
-test('static gate test rejects a changelog invocation moved outside -Final', () => {
+test('static gate test rejects a changelog invocation moved outside the release-gate block', () => {
   const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8').replace(/\r\n/g, '\n');
   const releaseMarker = '# -- 0. release gates (FINAL only)';
   const gateStart = script.indexOf("  $node = Get-Command node", script.indexOf(releaseMarker));
-  const gateEnd = script.indexOf('  Write-Host "[0/5] release gates', gateStart);
+  const gateEnd = script.indexOf('  Write-Host "[0/6] release gates', gateStart);
   assert.ok(gateStart > -1 && gateEnd > gateStart, 'gate block must be present for mutation fixture');
   const gateBlock = script.slice(gateStart, gateEnd);
   const moved = script
     .replace(gateBlock, '')
     .replace(releaseMarker, `${gateBlock}${releaseMarker}`);
-  assert.throws(() => assertFinalChangelogGateOrdering(moved), /inside the -Final release-gate block/);
+  assert.throws(() => assertFinalChangelogGateOrdering(moved), /inside the Final release-gate block/);
+});
+
+test('Final clean-tree gate precedes tests, build, copy and cleanup', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8');
+  assertFinalCleanTreeGateOrdering(script);
+});
+
+test('release_sync retains the required version anchors without a CLAUDE heading', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '..', '..', 'rs-gui', 'tests', 'release_sync.rs'), 'utf8');
+  for (const anchor of [
+    'ui.html etchVer',
+    '铭牌无障碍标注',
+    '铭牌正文',
+    'ui.html 铭牌',
+    'ui.html buildNo',
+    'ui.html verChip',
+    'ui.html UI_CUR',
+    'ui.html CHANGELOG_DATA 首条',
+    'version.rc FILEVERSION',
+    'version.rc PRODUCTVERSION',
+    'version.rc FileVersion',
+    'version.rc ProductVersion',
+    'README 版本徽章',
+    'CHANGELOG.md 顶条',
+    'rs_gui::APP_VERSION',
+  ]) {
+    assert.ok(source.includes(anchor), `release_sync.rs must retain ${anchor}`);
+  }
+  assert.match(source, /assert_eq!\(\s*checked\.len\(\),\s*12/);
+  assert.doesNotMatch(source, /CLAUDE\.md|当前状态/);
+  assert.match(source, /unwrap_or_else\(\|\| panic!\("找不到锚点/);
+});
+
+test('status-facts keeps direct APP_VERSION and README facts without CLAUDE parsing', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '..', '..', 'tools', 'status-facts.ps1'), 'utf8');
+  const code = source.split(/\r?\n/).filter((line) => !line.trimStart().startsWith('#')).join('\n');
+  assert.match(source, /APP_VERSION/);
+  assert.match(source, /README badge/);
+  assert.match(source, /disk exe/);
+  assert.doesNotMatch(code, /CLAUDE\.md|当前状态/);
+});
+
+test('Windows text-contract workflow runs only local Node and PowerShell checks', () => {
+  const workflow = fs.readFileSync(path.resolve(__dirname, '..', '..', '.github', 'workflows', 'agent-text-contracts.yml'), 'utf8');
+  assert.match(workflow, /runs-on:\s*windows-latest/);
+  assert.match(workflow, /tools\/verify-agent-text\.cjs/);
+  assert.match(workflow, /tools\/tests\/verify-agent-text\.test\.cjs/);
+  assert.match(workflow, /tools\/tests\/check-clean-tree\.tests\.ps1/);
+  assert.doesNotMatch(workflow, /secrets\./i);
+  assert.doesNotMatch(workflow, /(^|\s)(cargo|ProxyDeck|Start-Service|Start-Process|taskkill)\b/i);
+});
+
+test('embedded UI paths disable Git text conversion', () => {
+  const attributes = fs.readFileSync(path.resolve(__dirname, '..', '..', '.gitattributes'), 'utf8');
+  assert.match(attributes, /^app\/ui\.html\s+-text$/m);
+  assert.match(attributes, /^rs-gui\/ui\.html\s+-text$/m);
 });

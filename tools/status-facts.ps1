@@ -36,8 +36,6 @@ $v = Select-String -Path $ui -Pattern 'id="verChip">([^<]+)<'
 if ($v) { "ui verChip   $($v.Matches[0].Groups[1].Value)" }
 $readme = Select-String -Path (Join-Path $root 'README.md') -Pattern 'Version-v([0-9.]+)-'
 if ($readme) { "README badge v$($readme.Matches[0].Groups[1].Value)" }
-$cl = Select-String -Path (Join-Path $root 'CLAUDE.md') -Pattern '## \u5F53\u524D\u72B6\u6001.*?(v[0-9.]+) \u5DF2\u53D1\u5E03'
-if ($cl) { "CLAUDE.md    $($cl.Matches[0].Groups[1].Value)" } else { "CLAUDE.md    (anchor not found)" }
 "(run `cargo test -p rs-gui --test release_sync` to verify they all agree)"
 
 Section 'running ProxyDeck processes'
