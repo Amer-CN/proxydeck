@@ -30,6 +30,8 @@
 
 **基线测试证据**：隔离工作树在不改任何产品文件时，`cargo test -p rs-gui --locked --test release_sync --test ui_html` 的 release_sync 1/1 通过，但 ui_html 3/4；既有测试因 `rs-gui/src/uihtml.rs` 记录的 SHA-256/长度与提交中 `app/ui.html` 实际字节不符而失败。提交字节实际 SHA-256 为 `0692c78a8709d288e2f76c93973e422552c9a34a6c36fbe12672ef445006a50d`、长度 1,533,354；记录值为 `bf01e9532c74dd7eb5970c7f7853fd5c5345fa7605da24a8ae460870876052c5`、1,544,916。仓库 `.gitattributes` 的 `* text=auto` 令 `core.autocrlf=true` 检出 Windows 工作树为 CRLF，使原始字节门禁跨 OS/换行配置不稳定。修复为对 `app/ui.html`、`rs-gui/ui.html` 添加 `-text` 例外，保证 checkout 保留提交 blob 字节；再将 `UI_HTML_SHA256/UI_HTML_LEN` 更新为上述 Git blob 值。不得改 HTML 内容、版本或历史日志。验证需在 autoclrf=true 的临时仓库重新检出后通过现有 `ui_html` 合同。
 
+**PowerShell 编码扫描证据**：Task 4 的 verifier 按设计扫描所有已跟踪 `.ps1`，而不仅是新改的脚本。Task 6 当前报告将根 `CLAUDE.md` 缩短后，首次实际扫描发现另外两份现有无 BOM / 非 ASCII 文件：`tools/tests/sync-ui.tests.ps1` (3,103 bytes) 和 `tools/verify-cognitive-contracts.ps1` (8,313 bytes)。二者均依扫描规则属于已存在违规，已加入独立 Task 6a 只做 BOM 前缀修复与字节夹具验证；保留解码后的源代码不变。
+
 ## 文档编辑范围
 
 - 将 `CLAUDE.md` 从历史/架构百科压到不超过 4 KiB：保留未经用户确认不得停服/换装/真实请求/推送发布的边界、使用合成数据与回环端口、上游协议形态变更需先保存证据，以及指向 `docs/development-map.md` / 对应平台实测证据的入口；删除已自动检查的同步清单、旧 Go 事故和过期服务/账号状态、敏感种子值、生产端口示例。

@@ -49,6 +49,7 @@
 - Modify `rs-gui/src/uihtml.rs`：仅修正 UI_HTML_SHA256/UI_HTML_LEN 到已提交 `app/ui.html` Git blob 实际字节，HTML 内容和版本不变。
 - Modify `tools/sync-ui.ps1`：转存为 UTF-8 BOM，保持脚本字节语义不变。
 - Modify `CLAUDE.md`、`docs/development-map.md`、`docs/model-intel.md`、`docs/bai-model-matrix-design.md`、`docs/retro-2026-11-24.md`、`docs/cognitive-simplification-verification.md`、`PROGRESS.md`、`BLOCKED.md` 与确实存在现役命令误导的 Golden README。
+- Follow-up encoding debt: `tools/tests/sync-ui.tests.ps1`、`tools/verify-cognitive-contracts.ps1` currently contain non-ASCII bytes without BOM and are tracked scanner violations; Task 6a converts only their encoding after docs are updated.
 - Create `docs/agent-text-audit-report.md`：原始清单、逐份字节/Git/加载状态、陈述类别、改动记录、A/B/C 分数与限制。
 
 ## Task 0：建立隔离实施工作树
@@ -176,7 +177,20 @@
 - [ ] Mark `docs/retro-2026-11-24.md` as a frozen snapshot measured at commit `2a7c6ce575a5c8696b77c36ed5ac4554c6a3e67a`; explain that rerunning on current HEAD computes a later window and show the exact command to reproduce at that commit. Do not change `retro-metrics.ps1` unless a test proves a separate defect.
 - [ ] Mark verification/progress/blocked files as historical snapshots; update the verification report's branch/merge/log availability claims; add the missing T13 row in PROGRESS; replace BLOCKED's undated “无” with a dated historical status without deleting its surrounding evidence.
 - [ ] Inspect each implicated Golden README command before changing; preserve provenance/normalization/SKIP semantics, replace only dead Go execution steps with current Rust check path or historical-only label.
-- [ ] Run `node tools/verify-agent-text.cjs --root .` (expected root ≤4,096 B, scan count >0) and targeted doc/link checks.
+- [ ] Run targeted doc/link checks; defer the full `node tools/verify-agent-text.cjs --root .` until Task 6a repairs the two other tracked PS1 encoding violations.
+
+## Task 6a：修复现存PS1编码欠账
+
+**Files:** Modify only `tools/tests/sync-ui.tests.ps1` and `tools/verify-cognitive-contracts.ps1` by adding UTF-8 BOM bytes; do not change decoded source text.
+
+**Interfaces:**
+- UTF-8 decoded text SHA-256 before and after each conversion must match.
+- `node tools/verify-agent-text.cjs --root .` passes after Task 6 has reduced CLAUDE and these two BOM conversions are applied.
+
+- [ ] Capture each decoded-source SHA-256 and original file bytes; confirm both files are tracked and have non-ASCII bytes without BOM.
+- [ ] Add only the UTF-8 BOM; assert decoded text SHA-256 unchanged, and `node --check`/PowerShell parser accepts each script.
+- [ ] Run `node tools/verify-agent-text.cjs --root .`; expected exit 0 and tracked PowerShell scan count >0.
+- [ ] Run the sync-ui selftests and cognitive-contract verifier’s local text/clean-tree gate group where feasible; do not run the full `verify-cognitive-contracts.ps1` Cargo matrix if it exceeds the scoped checks.
 
 ## Task 7：生成完整审计报告
 
