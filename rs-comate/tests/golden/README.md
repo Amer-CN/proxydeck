@@ -1,5 +1,9 @@
 # rs-comate 黄金基准（入库）
 
+> **历史 Go 来源说明**：下方 Go/`internal/` 采集命令仅记录黄金来源；当前仓库不再包含该 Go 实现，不能在此检出重跑。
+> 当前 Rust 门禁：`cargo test -p rs-comate --test golden_comate -- --nocapture`。
+> 黄金数据、归一化口径与历史采集隔离纪律保留不变。
+
 两份基准都是**真 Go 侧 `internal/comate` 采收**的，Rust 实现按它们逐字节对齐
 （门禁：`tests/golden_comate.rs`）。
 
@@ -12,7 +16,7 @@
 `.work/` 被清掉也照样全绿，`.work/rust-rewrite/` 下的同名文件只是重新采集时的落点。
 `tests/common/mod.rs::golden_path()` 的加载顺序是「先入库目录、缺则回落 `.work/`」。
 
-## 怎么再采（三步链）
+## 历史 Go 再采步骤（三步链；仅 provenance，当前实现已移除）
 
 采集需要**临时往 `internal/comate/` 放一个同包的 `_test.go`**（只有同包才能指到
 `flattenMessages` / `chunkJSON` / `readFullAnswer` / `handleChat` 这些未导出的缝）。
@@ -98,7 +102,7 @@ git status --short internal/    # 空
 （采集器 `sseCtx()` / 门禁 `tests/common/mod.rs::sse_from_ctx()`），逐字节等价。
 这条把基准从 3.7 MB 压到 99 KB，同时**一条用例都没丢**。
 
-## 可复现性核对
+## 历史采集可复现性核对
 
 两次采集的差异比较（归一化易变字段后逐字节比）：
 

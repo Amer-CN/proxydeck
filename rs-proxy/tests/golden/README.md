@@ -1,5 +1,9 @@
 # P6 黄金基准（`golden-proxy-go.json`）——再采集链、归一化口径、踩过的坑
 
+> **历史 Go 来源说明**：下方 Go/`internal/` 采集与包自检步骤仅记载黄金来源；当前检出不含该 Go 实现，不能在此重跑。
+> 当前 Rust 门禁：`cargo test -p rs-proxy --test golden_proxy --test http_contract -- --nocapture`。
+> 基准、字段归一化和合同说明均未改。
+
 > 本目录的基准是 `rs-proxy` 门禁的**唯一测量来源**。它由**真 Go**（`internal/proxy` +
 > `internal/api` + `internal/server`）采收，不是手写的期望值。
 
@@ -19,7 +23,7 @@
 > 采集侧已展开 `[BIG:…]` 规格串，出站体因此是真实长度（见「坑 3」）。
 > 其余 51 个场景合计约 260 KB。
 
-## 再生成链（三步）
+## 历史 Go 再生成链（三步；仅 provenance，当前实现已移除）
 
 ```powershell
 # 0) 采集器留档件：.work/rust-rewrite/collect-proxy_test.go

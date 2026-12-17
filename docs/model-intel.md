@@ -4,6 +4,7 @@
 > 规则文件超过平台 64 KiB 预算会被截断，连文末「团结凭证链红线」都会丢。
 > 规则层只留要点与边界；**实测数据、时间线、单次事故的过程记录都在这里**。
 > 动任何平台的请求形态、模型池或账号策略之前，先读完对应小节。
+> **历史档案说明**：带日期的模型目录、可用性、性能和传输验证只描述该次观察，不代表当前上游或运行服务状态；当前实现以对应 Rust 源码与测试为准。
 
 ## 目录
 
@@ -231,40 +232,37 @@ request/message 32 hex、`X-Request-ID` 与消息 ID 同值）；③ `11158` 记
 期间 **账号 516235a0 被上游 11140 限制**（此后直连与代理都 403，非代理引入），
 正好实测到 11140 分流：插件回 403 + 申诉文案并标死该号。
 
-### B.AI / b.ai（8891）——已重新接入（v3.5.0），但保留当年实测结论
-- **现状**：`internal/bai`，COMMAND 键副页，Go 栈透明转发 `https://api.b.ai`；
-  模型矩阵走 GUI 专用旁路 `/model/matrix`（详见 `docs/bai-model-matrix-design.md`）
-- **当年实测结论（2026-08-19 曾据此整个拆除，commit 9fd9bf9；2026-09-06 带真实 key
-  复测，换皮部分实证）**：其 "deepseek-v4-flash" 实测为 2025 上半年的 DeepSeek 推理系
-  模型换皮（**2026-09-06 自报知识截止 2025-05、不知道 2025-12 的 V4，坐实**；且 6 个
-  免费模型指纹题 prompt_tokens 各不相同 95/46/288/43/37/116——不是同一后端套皮）。
-  `glm-5.3-flash` 同样换皮（**自报截止约 2025-01~03，对不上自家名**）；`hy3` 自称混元、
-  截止 2024-07（名字与自称至少一致）。CF WAF 滚动封锁长请求（1010）：历史封的是 6-8M
-  字符级，380K 字符实测 200 通过（未往上推，原结论保留）——**这一路不适合当主力 Agent 后端**
-- 上游 `/v1/models` 实测只给 `id/object/created/owned_by/supported_endpoint_types`，
-  `created` 恒为占位值、无任何价格或免费字段；`/model/info`、`/key/info` 等元数据路径一律 403
-  （网关只放行推理路径）。**别指望从接口自动判定模型是否免费**
-- **2026-09-06 晚带真实 key 实测补充（免费模型随便测：qwen3.8-flash/glm-5.3-flash/
-  mimo-v2.5/hy3/deepseek-v4-flash/deepseek-v4-flash-vision-exp）**：
-  - adaptQuirks 的 developer→system 改写**实证必要**：同请求直连上游 400
-    （`developer is not one of ['system',...]`）、过 8891 即 200
-  - max_tokens 钳到 8192 现为**预防性而非必需**：直连 99999 上游也 200（上游行为
-    已变，钳制无害保留）
-  - 全链路通过：live /v1/models 48 个（与缓存矩阵一致）、非流式/流式/长请求 380K
-    字符均 200；未覆盖：6-8M 字符级 WAF 极端量级（不值得花 token 复现）
+### B.AI / b.ai（8891）
+- **当前实现**：GUI 注册表把 `bai` 映射到 8891（`rs-gui/src/plugins.rs`），Rust 分发器承载
+  `rs-bai`（`rs-gui/src/dispatch.rs`）。`rs-bai/src/lib.rs` 本地处理 `/health`、`/model/matrix`
+  与 `/v1/stats`，其他路由按实现转发；矩阵缓存逻辑在 `rs-bai/src/matrix.rs`。
+  完成决策及缓存理由见 [`bai-model-matrix-design.md`](bai-model-matrix-design.md)。
+- **历史模型观察（2026-09-06；不代表当前目录、账号或可用性）**：当时对带真实 key 的一次抽样中，
+  `deepseek-v4-flash` 与 `glm-5.3-flash` 的自报知识截止较早；`hy3` 自称混元。CF WAF 曾对
+  6–8M 字符量级长请求滚动封锁（1010），380K 字符该次返回 200；6–8M 未复测。
+- **历史接口观察（2026-09-06）**：当时 `/v1/models` 只有 ID 与基础字段、没有价格/免费标记，
+  元数据路径返回 403。该观察不是对当前上游的承诺；不要据此推断当前免费资格或模型目录。
+- **历史适配验证（2026-09-06）**：developer→system 改写、`max_tokens` 钳制及模型矩阵一致性
+  曾按当时样本验证；当时流式、非流式与 380K 字符请求均成功，6–8M 极端量级未覆盖。
 
 ### Comate（8786，百度文心快码）——上游自带 agent 工具，不是纯聊天后端
-- **两条传输**（v4.9 起 rs-comate 内置，`COMATE_TRANSPORT` 切换）：
-  **云直连（默认，`cloud`）** 打 `https://comate.baidu.com` 三步协议，
-  无本地进程、支持客户端工具、有真实 usage；**zulu serve（`zulu`）** 是老的
-  `--plugin → 8792 /api/v1/conversations/init` 路线，留作对照与兜底。
+- **当前 Rust 配置**：`rs-comate/src/lib.rs::Transport::from_env()` 默认 `Cloud`；只有
+  `COMATE_TRANSPORT=zulu|serve|legacy` 才选择 `Zulu`。云端协议在 `rs-comate/src/cloud.rs` /
+  `cloud_chat.rs`；zulu 是兼容路线，本机 serve 使用 8792（非 GUI 插件注册端口）。
+  `COMATE_PLUGIN_VERSION` 解析优先级为环境变量 → 动态检测本机 IDE 扩展版本并加 `zulucli-` 前缀
+  → 兜底 `zulucli-4.13.4`（`rs-comate/src/cloud.rs::resolve_plugin_version`）；这个兜底是源码常量，
+  不代表本机已安装版本。
+- **历史传输观察（2026-11-15；不代表当前服务状态）**：当时验证的云直连协议支持客户端工具与
+  usage；zulu 路线没有客户端 `tools` 入参，工具过程不可注入。云直连的实测响应时间、协议细节与
+  zulu 的限制记录见下方历史验证，不作为线上 SLA。
+  以下 zulu 行为、工具能力、错误与性能细节均为 2026-09—11 的历史实验；需要据此改代码时，以当前 Rust 源码和新样本复核。
   zulu 是 **agent 引擎**（`comate-engine` = @comate/kernel：沙箱命令执行、MCP、
   sqlite-vec 代码库索引、LSP、git），`--mode` 默认 Agent（可选 Ask/Plan/Cloud/Bot）。
 - **⚠ 工具无法由客户端注入（此结论只对 zulu 路线成立）**：zulu 会话请求体字段全集只有
   query / cwd / ptoken / license / model / conversation / mode / enableCodebaseSearch /
   activate{Skills,Commands,Subagents,Rules} / attach{Images,Files}——**没有 `tools`**。
   所以「让 ZCode/DSH 自己的工具被 comate 模型调用」在 zulu 路线无解；
-  **2026-11-15 起默认改走云直连，`tool_calls` 已实测可往返**（见下节）。
+  **2026-11-15 当时切换默认云直连，`tool_calls` 已实测可往返**（见下节）。
 - **工作目录跟随（v3.10.5，仅 zulu 路线）**：插件从客户端提示词提取
   `Working directory:`/`工作目录` 标记（`rs-comate/src/cwd.rs`，与 `rs-qoder/src/cwd.rs`
   同源逻辑），`COMATE_CWD` 可钉死、`COMATE_MODE=Ask` 只读。**此前 cwd 写死临时目录、
@@ -281,7 +279,7 @@ request/message 32 hex、`X-Request-ID` 与消息 ID 同值）；③ `11158` 记
   **comate 侧无空响应重试**（团结有 ensureNonEmpty，此处没有）。云直连截至 2026-11-15
   未复现；遇到空/残渣先重测再排查。
 
-### Comate 1.108.2 / zulu 1.8.1 更新适配（2026-11-15 实测，已落地 rs-comate）
+### Comate 1.108.2 / zulu 1.8.1 适配记录（历史实测：2026-11-15）
 
 - **根因一：`PLATFORM=saas` 是硬门槛**。zulu 1.8.1 的 `PLATFORM` 默认 `internal`，
   会去打 `comate.baidu-int.com`（百度内网，公网解析不了）→ 会话创建拿不到
@@ -324,7 +322,7 @@ request/message 32 hex、`X-Request-ID` 与消息 ID 同值）；③ `11158` 记
   `ikashana/magpie-comate-auth`（会员积分卡 + 15 模型 + Ask(8)/Agent(1) 模式区分）、
   `vibe-coding-labs/ComateReverseEngineering`（逆向分析仓库）。
 
-### 云直连已落地（2026-11-15，rs-comate 新默认传输）
+### Comate 云直连路径的历史验证（2026-11-15；实现现状见上方 Rust 源码路径）
 
 - **代码**：`rs-comate/src/cloud.rs`（协议：HTTP + SSE 帧 + 工具参数按 key 追加归并）、
   `cloud_chat.rs`（OpenAI 侧：请求解析、假 MCP 声明、工具→tool_calls、工具结果续接）、
@@ -339,8 +337,9 @@ request/message 32 hex、`X-Request-ID` 与消息 ID 同值）；③ `11158` 记
   认证只靠头 `login-name`/`Uuap-login-name`=license（**无签名、无设备绑定**）。
   工具走 `agentInfo.mcpInfos` 的假 MCP 服务器 `openai_client`；上游回
   `FUNCTION_CALL_START/PARAMS_APPEND/END`，`input` 是**按 key 字符串追加**的碎片。
-- **默认值与开关**：`COMATE_TRANSPORT=cloud|zulu`（默认 cloud）、`COMATE_CLOUD_BASE`、
-  `COMATE_PLUGIN_VERSION`（默认 `zulucli-1.8.1`，Comate 更新后要跟着改）、`COMATE_LICENSE`。
+- **当时的配置记录**：`COMATE_TRANSPORT=cloud|zulu`，另有 `COMATE_CLOUD_BASE` 与
+  `COMATE_LICENSE`。当前 `COMATE_TRANSPORT` 默认值及 `COMATE_PLUGIN_VERSION` 动态检测/兜底规则
+  以上方 `rs-comate/src/lib.rs`、`rs-comate/src/cloud.rs` 为准；不要按本段历史值手工同步版本。
 - **测试**：`tests/cloud_contract.rs` 6 条（进程内假云）锁三步协议、完整 modelId、
   auth 头、tool_calls 往返、续接 query 为空、未知模型 400；单测 +6（帧解析、
   参数归并、真机帧序列、会话绑定）。zulu 老路径的 3 条黄金 + 10 条合同**原样全绿**。
@@ -367,4 +366,3 @@ request/message 32 hex、`X-Request-ID` 与消息 ID 同值）；③ `11158` 记
   （重新 prepare + 退避 1s/2s），仍失败才回 502。
 - **没做**：图片输入、`max_tokens`/`temperature` 透传、`response_format`、
   跨请求会话复用（工具续接除外）、会员积分展示（余额端点要 Cookie）。
-
