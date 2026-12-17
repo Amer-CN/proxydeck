@@ -80,6 +80,8 @@ function assertFinalCleanTreeGateOrdering(script) {
   const operational = [
     script.indexOf("& node (Join-Path $root 'tools/check-changelog.cjs')"),
     script.indexOf("& node (Join-Path $root 'tools/verify-agent-text.cjs')"),
+    script.indexOf("& node --test (Join-Path $root 'tools/tests/verify-agent-text.test.cjs')"),
+    script.indexOf("& pwsh -NoProfile -File (Join-Path $root 'tools/tests/check-clean-tree.tests.ps1') -Root $root"),
     script.indexOf('& cargo test -p rs-gui --locked --test release_sync --test ui_html'),
     script.indexOf("@('build', '--release'"),
     script.indexOf('Copy-Item -LiteralPath $exe'),
@@ -206,6 +208,22 @@ test('Final clean-tree gate precedes tests, build, copy and cleanup', () => {
   assertFinalCleanTreeGateOrdering(script);
 });
 
+test('clean-tree ordering check rejects Node verifier tests moved before the gate', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8').replace(/\r\n/g, '\n');
+  const gateCall = '& pwsh -NoProfile -File $cleanTreeGate -Root $root';
+  const nodeTests = "& node --test (Join-Path $root 'tools/tests/verify-agent-text.test.cjs')";
+  const moved = script.replace(gateCall, `${nodeTests}\n  ${gateCall}`);
+  assert.throws(() => assertFinalCleanTreeGateOrdering(moved), /clean-tree gate must precede tests\/build\/copy\/cleanup/);
+});
+
+test('clean-tree ordering check rejects clean-tree self-test moved before the gate', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build-rs.ps1'), 'utf8').replace(/\r\n/g, '\n');
+  const gateCall = '& pwsh -NoProfile -File $cleanTreeGate -Root $root';
+  const cleanTreeTests = "& pwsh -NoProfile -File (Join-Path $root 'tools/tests/check-clean-tree.tests.ps1') -Root $root";
+  const moved = script.replace(gateCall, `${cleanTreeTests}\n  ${gateCall}`);
+  assert.throws(() => assertFinalCleanTreeGateOrdering(moved), /clean-tree gate must precede tests\/build\/copy\/cleanup/);
+});
+
 test('release_sync retains the required version anchors without a CLAUDE heading', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '..', '..', 'rs-gui', 'tests', 'release_sync.rs'), 'utf8');
   for (const anchor of [
@@ -249,6 +267,17 @@ test('Windows text-contract workflow runs only local Node and PowerShell checks'
   assert.match(workflow, /tools\/tests\/check-clean-tree\.tests\.ps1/);
   assert.doesNotMatch(workflow, /secrets\./i);
   assert.doesNotMatch(workflow, /(^|\s)(cargo|ProxyDeck|Start-Service|Start-Process|taskkill)\b/i);
+});
+
+test('Windows text-contract workflow watches embedded UI and UI contract test paths', () => {
+  const workflow = fs.readFileSync(path.resolve(__dirname, '..', '..', '.github', 'workflows', 'agent-text-contracts.yml'), 'utf8');
+  for (const trigger of ['pull_request', 'push']) {
+    const block = workflow.match(new RegExp(`^  ${trigger}:\\r?\\n([\\s\\S]*?)(?=^  [\\w-]+:|^permissions:)`, 'm'));
+    assert.ok(block, `${trigger} trigger must exist`);
+    for (const file of ['rs-gui/ui.html', 'rs-gui/tests/ui_html.rs']) {
+      assert.ok(block[1].split(/\r?\n/).includes(`      - '${file}'`), `${trigger} paths must include ${file}`);
+    }
+  }
 });
 
 test('embedded UI paths disable Git text conversion', () => {
