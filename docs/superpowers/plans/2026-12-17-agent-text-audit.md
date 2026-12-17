@@ -57,9 +57,9 @@
 
 **Interfaces:** source checkout remains untouched except for its pre-existing untracked prompt and our new plan/spec; all product/docs changes occur only in the new worktree branch. Existing `.agents/worktrees/simplify-project-handoff` is read-only.
 
-- [ ] Load/use `using-git-worktrees` and create branch `agent-text-audit` at `f9ce8c4`; if the name exists, stop and choose a unique name rather than reusing it.
-- [ ] Copy only `docs/superpowers/specs/2026-12-17-agent-text-audit-design.md` and `docs/superpowers/plans/2026-12-17-agent-text-audit.md` into the new tree.
-- [ ] Compare source and worktree `git status`; verify the original untracked prompt is still in the source tree only and no file in the existing simplify worktree changed.
+- [x] Load/use `using-git-worktrees` and create branch `agent-text-audit` at `f9ce8c4`; the branch did not exist in the pre-creation `git worktree list`.
+- [x] Copy only `docs/superpowers/specs/2026-12-17-agent-text-audit-design.md` and `docs/superpowers/plans/2026-12-17-agent-text-audit.md` into the new tree.
+- [x] Compare source and worktree `git status`; verify the original untracked prompt is still in the source tree only and no file in the existing simplify worktree changed.
 
 ## Task 1：冻结实验输入与隐藏评分器
 
