@@ -2,7 +2,7 @@
 name = "rs-opencode"
 version = "0.1.0"
 edition = "2021"
-description = "ProxyDeck OpenCode 插件：把本机 opencode serve 翻成本地 OpenAI 兼容接口（测试端口用，未接入 GUI）"
+description = "ProxyDeck OpenCode 插件：把本机 opencode serve 翻成本地 OpenAI 兼容接口；由 rs-gui 的 --plugin-opencode 分发"
 
 [[bin]]
 name = "rs-opencode"

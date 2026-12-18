@@ -1,6 +1,6 @@
 //! rs-bai —— ProxyDeck B.AI 插件的 Rust 试点（绞杀者路线第一步）。
 //!
-//! 目标：复刻 `internal/bai/*.go` 的对外合同，先在测试端口独立跑通，不注册进 `app/plugins.go`、
+//! 目标：复刻 `internal/bai/*.go` 的对外合同；当前已由 Rust GUI 的 `rs-gui` 注册并分发。
 //! 不动 Go 构建、不碰任何现行服务端口。
 //!
 //! 已实现的端点：
@@ -82,7 +82,7 @@ pub(crate) fn push_go_string(out: &mut String, s: &str) {
 #[derive(Parser, Debug)]
 #[command(name = "rs-bai", version, about = "ProxyDeck B.AI 插件（Rust 试点）")]
 pub struct Args {
-    /// 与 Go 侧 `--plugin-bai` 同名，保持 GUI spawn 形态一致（本试点不注册进 GUI，仅占位）。
+    /// 与 Go 侧 `--plugin-bai` 同名，由 `rs-gui` 分发器传入。
     #[arg(long = "plugin-bai", default_value_t = false)]
     pub plugin_bai: bool,
 

@@ -14,8 +14,10 @@
 //! `media`（多模态能力判定 + 远程图片预下载；生图/生视频、识图改路由与外部服务商
 //! 三协议转发已于 2026-10-18 按用户裁决删除）/ `probes`（探针集 + 基线内存态）
 //! —— 后两个模块属 **P8b 第五片**；
-//! 剩余面（`water.go` 的注水链路、`seedcheck.go`、`cdp_browser.go`、`model/info` 聚合）
-//! 见 `README.md` 的未覆盖清单。
+//! P8c 已迁入 `water_handler`（`/water-probe` 的 quick/history/channels）、`seedcheck` 与
+//! `cdp_browser`。剩余面：`/water-probe` 的 check/deep/baseline/setkey；`channels=1` 的
+//! `models` 列表不拉取；`/model/info` 已按上游 `/v1/models` 与 `/model/info` 聚合并缓存，
+//! 上游失败时回用旧缓存，无缓存则返回 502（不伪造元数据）。
 
 pub mod accounts;
 pub mod appdir;

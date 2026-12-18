@@ -2,7 +2,7 @@
 name = "rs-comate"
 version = "0.1.0"
 edition = "2021"
-description = "ProxyDeck Comate 插件 Rust 重写（绞杀者路线 P2，测试端口用，未接入 GUI）"
+description = "ProxyDeck Comate 插件 Rust 重写（绞杀者路线 P2；由 rs-gui 的 --plugin-comate 分发）"
 
 [[bin]]
 name = "rs-comate"

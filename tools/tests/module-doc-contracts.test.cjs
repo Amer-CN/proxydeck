@@ -98,23 +98,127 @@ test('GUI guide counts the current workspace, bridge set, and version mirrors', 
   const manifest = read('Cargo.toml');
   const guide = read('rs-gui/README.md');
   const bridge = read('rs-gui/src/bridge.rs');
+  const webview = read('rs-gui/src/webview.rs');
   const releaseSync = read('rs-gui/tests/release_sync.rs');
   const members = manifest.match(/members\s*=\s*\[([\s\S]*?)\]/);
   assert.ok(members, 'workspace member list must be explicit');
-  const memberCount = [...members[1].matchAll(/"rs-[^"]+"/g)].length;
+  const memberNames = [...members[1].matchAll(/"(rs-[^"]+)"/g)]
+    .map((entry) => entry[1])
+    .sort();
   const bridgeCounts = [
     stringEntries(bridge, 'BINDINGS').length,
     stringEntries(bridge, 'PLUGIN_BINDINGS').length,
     stringEntries(bridge, 'FAX_BINDINGS').length,
   ];
 
-  assert.equal(memberCount, 10);
+  assert.deepEqual(memberNames, [
+    'rs-bai',
+    'rs-codearts',
+    'rs-codebuddy',
+    'rs-comate',
+    'rs-gui',
+    'rs-opencode',
+    'rs-proxy',
+    'rs-qoder',
+    'rs-tuanjie',
+    'rs-vibex',
+  ]);
+  matches(manifest, /P7d-2 初始的 10 个成员原先各自那份/);
   assert.deepEqual(bridgeCounts, [26, 5, 3]);
   assert.equal(bridgeCounts.reduce((sum, count) => sum + count, 0), 34);
+  matches(manifest, /把 10 个 `rs-\*` crate/);
   matches(guide, /workspace[^\n]*10 个 `rs-\*` crate/);
   matches(guide, /当前 34 个绑定（26 个 Go bridge \+ 5 个插件绑定 \+ 3 个传真绑定）/);
+  matches(webview, /34 个桥函数（26 个 Go bridge \+ 5 个插件托管 \+ 3 个传真）/);
+  matches(webview, /34 个绑定名（26 个 Go-compatible \+ 5 个插件绑定 \+ 3 个传真）/);
+  matches(webview, /Go reference baseline: 26 bridge\.go \+ 4 plugin bindings \+ 3 fax/);
+  doesNotMatch(webview, /\b33\b/);
   matches(releaseSync, /checked\.len\(\),\s*12/);
   matches(guide, /12 个镜像值/);
+});
+
+test('Cargo descriptions distinguish GUI plugins from the headless proxy mode', () => {
+  const manifest = read('Cargo.toml');
+  const members = manifest.match(/members\s*=\s*\[([\s\S]*?)\]/);
+  assert.ok(members, 'workspace member list must be explicit');
+  assert.equal([...members[1].matchAll(/"rs-[^"]+"/g)].length, 10);
+
+  const guiPlugins = [
+    ['rs-bai', '--plugin-bai'],
+    ['rs-codearts', '--plugin-codearts'],
+    ['rs-codebuddy', '--plugin-codebuddy'],
+    ['rs-comate', '--plugin-comate'],
+    ['rs-opencode', '--plugin-opencode'],
+    ['rs-qoder', '--plugin-qoder'],
+    ['rs-tuanjie', '--plugin-tuanjie'],
+    ['rs-vibex', '--plugin-vibex'],
+  ];
+  for (const [crate, mode] of guiPlugins) {
+    const cargo = read(`${crate}/Cargo.toml`);
+    const description = cargo.match(/^description\s*=\s*"([^"]+)"/m);
+    assert.ok(description, `${crate} must have a package description`);
+    doesNotMatch(description[1], /未接入 GUI|测试端口用/, `${crate} description is stale`);
+    matches(description[1], /rs-gui/);
+    assert.ok(description[1].includes(mode), `${crate} description must name ${mode}`);
+  }
+
+  const proxyCargo = read('rs-proxy/Cargo.toml');
+  const proxyDescription = proxyCargo.match(/^description\s*=\s*"([^"]+)"/m);
+  assert.ok(proxyDescription, 'rs-proxy must have a package description');
+  doesNotMatch(proxyDescription[1], /未接入 GUI|测试端口用/, 'rs-proxy description is stale');
+  matches(proxyDescription[1], /rs-gui[^"\n]*-headless/);
+  doesNotMatch(read('rs-gui/src/plugins.rs'), /PluginDef::new\("proxy"/);
+  matches(read('rs-gui/src/dispatch.rs'), /Mode::Proxy\s*=>[\s\S]*?rs_proxy::run\(parsed\)/);
+});
+
+test('B.AI source documents its current Rust GUI dispatch registration', () => {
+  const source = read('rs-bai/src/lib.rs');
+  const registry = read('rs-gui/src/plugins.rs');
+  const dispatch = read('rs-gui/src/dispatch.rs');
+
+  matches(registry, /PluginDef::new\("bai", "B\.AI"[^\n]*8891/);
+  matches(dispatch, /"bai"\s*=>\s*Some\("rs-bai"\)/);
+  matches(dispatch, /"rs-bai"\s*=>\s*match rs_bai::Args::try_parse_from/);
+  matches(source, /当前已由 Rust GUI 的 `rs-gui` 注册并分发/);
+  doesNotMatch(source, /不注册进 `app\/plugins\.go`/);
+  doesNotMatch(source, /本试点不注册进 GUI，仅占位/);
+});
+
+test('CodeArts session comment reflects stable identity derivation', () => {
+  const source = read('rs-codearts/src/lib.rs');
+  const upstream = read('rs-codearts/src/upstream.rs');
+
+  matches(upstream, /session_id_for\(account: &Account\)/);
+  matches(upstream, /h\.update\(account\.identity\(\)\.as_bytes\(\)\)/);
+  matches(source, /x-ot-session-id[^\n]*稳定账号身份派生/);
+  doesNotMatch(source, /x-ot-session-id[^\n]*按 AK 派生/);
+});
+
+test('Tuanjie source limits its remaining-surface note to unfinished work', () => {
+  const source = read('rs-tuanjie/src/lib.rs');
+  const header = source.slice(0, source.indexOf('\npub mod accounts;'))
+    .replace(/^\/\/!\s?/gm, '');
+  const server = read('rs-tuanjie/src/server.rs');
+  const waterHandler = read('rs-tuanjie/src/water_handler.rs');
+
+  matches(source, /pub mod water_handler;/);
+  matches(source, /pub mod seedcheck;/);
+  matches(source, /pub mod cdp_browser;/);
+  matches(server, /\.route\("\/water-probe", any\(crate::water_handler::handle_water_probe\)\)/);
+  matches(server, /\.route\("\/model\/info", any\(handle_model_info\)\)/);
+  matches(server, /实时拉上游 `\/v1\/models`[\s\S]*?实时拉上游 `\/model\/info`/);
+  matches(server, /MODEL_INFO_CACHE_TTL/);
+  matches(waterHandler, /action=check/);
+  matches(waterHandler, /"deep" \| "baseline"/);
+  matches(waterHandler, /"setkey"/);
+  matches(waterHandler, /models 未拉取（Rust 侧渠道模型清单未迁）/);
+  matches(header, /\/water-probe[\s\S]*?quick[\s\S]*?history[\s\S]*?channels/);
+  matches(header, /check[\s\S]*?deep[\s\S]*?baseline[\s\S]*?setkey/);
+  matches(header, /channels[\s\S]*?models[\s\S]*?不拉取/);
+  matches(header, /\/model\/info[\s\S]*?上游[\s\S]*?缓存/);
+  doesNotMatch(header, /剩余面[\s\S]*?`seedcheck\.go`/);
+  doesNotMatch(header, /剩余面[\s\S]*?`cdp_browser\.go`/);
+  doesNotMatch(header, /剩余面[\s\S]*?`model\/info` 聚合/);
 });
 
 test('COMMAND guide documents GUI dispatch and the fake-upstream live-stream contract', () => {
@@ -199,9 +303,22 @@ test('Windows text-contract workflow includes docs and Docker changes in both pa
   assert.equal(markdownFilters, 2);
   for (const target of [
     "- 'rs-*/README.md'",
+    "- 'rs-bai/Cargo.toml'",
+    "- 'rs-codearts/Cargo.toml'",
+    "- 'rs-codebuddy/Cargo.toml'",
+    "- 'rs-comate/Cargo.toml'",
+    "- 'rs-opencode/Cargo.toml'",
+    "- 'rs-proxy/Cargo.toml'",
+    "- 'rs-qoder/Cargo.toml'",
+    "- 'rs-tuanjie/Cargo.toml'",
+    "- 'rs-vibex/Cargo.toml'",
     "- 'plugins/*/README.md'",
     "- 'plugins/codebuddy2api/Dockerfile'",
     "- 'rs-opencode/src/discover.rs'",
+    "- 'rs-bai/src/lib.rs'",
+    "- 'rs-codearts/src/lib.rs'",
+    "- 'rs-tuanjie/src/lib.rs'",
+    "- 'rs-gui/src/webview.rs'",
     "- 'tools/tests/module-doc-contracts.test.cjs'",
     "- 'Cargo.toml'",
   ]) {

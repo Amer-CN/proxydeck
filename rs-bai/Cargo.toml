@@ -2,7 +2,7 @@
 name = "rs-bai"
 version = "0.1.0"
 edition = "2021"
-description = "ProxyDeck B.AI 插件 Rust 试点（绞杀者路线第一步，测试端口用，未接入 GUI）"
+description = "ProxyDeck B.AI 插件 Rust 试点（绞杀者路线第一步；由 rs-gui 的 --plugin-bai 分发）"
 
 [[bin]]
 name = "rs-bai"

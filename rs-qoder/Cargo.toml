@@ -2,7 +2,7 @@
 name = "rs-qoder"
 version = "0.1.0"
 edition = "2021"
-description = "ProxyDeck Qoder 插件 Rust 重写（绞杀者路线 P3，测试端口用，未接入 GUI）"
+description = "ProxyDeck Qoder 插件 Rust 重写（绞杀者路线 P3；由 rs-gui 的 --plugin-qoder 分发）"
 
 [[bin]]
 name = "rs-qoder"
