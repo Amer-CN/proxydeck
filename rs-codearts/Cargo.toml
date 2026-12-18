@@ -2,7 +2,7 @@
 name = "rs-codearts"
 version = "0.1.0"
 edition = "2021"
-description = "ProxyDeck 华为云码道 CodeArts 插件（8793）：上游 OpenAI 兼容，本地做签名/账号/聚合"
+description = "ProxyDeck 华为云码道 CodeArts 插件（8793）：上游 OpenAI 兼容，本地做签名/账号/聚合；由 rs-gui 的 --plugin-codearts 分发"
 
 [[bin]]
 name = "rs-codearts"

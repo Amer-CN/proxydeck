@@ -1,8 +1,12 @@
 # 降低接手成本——最终验证报告
 
+> **历史验证快照**：报告记录于 `2026-11-26`（commit `bda9c42475d62c90ff723db00ea56c88b28dea2e`），
+> 基线为 `0daefd9d5cc218321a4ee7d36d1b6d9148221bd3`。下方测试数量和结果属于当时的分支，不是本次
+> Task 6 或当前 HEAD 的重跑结果。
+
 - 分支：`simplify-project-handoff`（隔离 worktree）
 - 基线：`0daefd9d5cc218321a4ee7d36d1b6d9148221bd3`
-- 交付：T0–T14 分阶段提交，未 push、未打 tag、未发 Release、未换装、未升版
+- 快照当时的交付状态：T0–T14 分阶段提交，未 push、未打 tag、未发 Release、未换装、未升版
 - 验收入口：`pwsh -File tools/verify-cognitive-contracts.ps1`（A01–A12 固定映射，缺目标/缺用例/空扫描/出现 SKIP/非零退出都失败）
 
 ## 一、A01–A12 实际业务组合测试
@@ -36,8 +40,9 @@
 - 唯一失败：`rs-gui::dpapi::tests::decrypts_a_go_written_blob`——样例不是 `PDAPI1` 格式，
   基线即失败；本次未改 `rs-gui/src/dpapi.rs`，按边界保留并记录，未静默跳过。
 - 新增 57 条测试全部在 A01–A12 与工具自检内；无删除、无放宽、无新增 ignore/skip。
-- 复现：`$env:CARGO_TARGET_DIR='E:\cargo-target\workspace'; cargo test --workspace --locked --no-fail-fast`
-  （日志 `.work/cognitive-simplification/t14c-workspace.log`）。
+- 当时的复现命令：`$env:CARGO_TARGET_DIR='E:\cargo-target\workspace'; cargo test --workspace --locked --no-fail-fast`。
+  输出日志当时写到 `.work/cognitive-simplification/t14c-workspace.log`；该目录为本任务保护区，当前可用性未核查，
+  不能把日志路径当作本报告随附的证据。
 
 ## 三、五条职责链复核
 
@@ -87,7 +92,10 @@ cargo run --manifest-path tools/compat-vectors/Cargo.toml  # 6 实现 × 8 输�
 
 ## 六、边界与后续
 
-- 本分支未 push、未合并、未打 tag、未发 Release、未替换运行中的 `ProxyDeck.exe`；worktree 保留供验收。
+- 截至报告快照 commit `bda9c42`，当时记录为未 push、未合并、未打 tag、未发 Release、未替换运行中的
+  `ProxyDeck.exe`。本次审计读取到的**本地 Git refs**显示：`myrepo/simplify-project-handoff` 指向
+  `1ddc003`，`v4.11.0` tag 也指向该提交，且它是本地 `main`（`f9ce8c4`）的祖先；这只证明本地 refs
+  与提交图，不证明远端当前状态或部署状态。
 - 版本号与 CHANGELOG 按“攒版发布”纪律未动；本批属“下一版待办”。
 - 唯一已知失败为基线既有 DPAPI 夹具题，修复它需要新样例或改动测试夹具，超出本次授权边界，
   已在 `PROGRESS.md` 与本文记录，未掩盖。

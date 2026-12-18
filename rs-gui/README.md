@@ -12,7 +12,7 @@
 | P7a | 桥接层（26 个 `bind`）+ 状态聚合 + 分发骨架 + ui.html 逐字节复用 | 已提交 |
 | P7b | 插件托管（`plugins.go` 全部 + `plugin_modes.go` 剩余面）+ 4 个 `ccPlugin*` 绑定 + `OpenLog`/`StampedWriter` | 已提交 |
 | P7c | 宿主外壳：`main.go` flag 收口、无边框/图标/DPI、单实例（浮窗）、托盘整套、`--fax` 浮窗 + 3 个传真绑定、`rollStaleBackends` 换血、`appdir.Migrate + UpgradePlaintext`、`-headless` 两处剩余差异 | 已提交 |
-| **P7d-2** | **打包形态（只做代码 mechanics）：Windows 图标 + 版本资源进 exe、根 workspace 聚合 8 crate、`build-rs.ps1` 构建脚本骨架（默认只打测试名）、非生产 bin 的发布排除口径** | **本轮**（未发版） |
+| **P7d-2** | **打包形态（只做代码 mechanics）：Windows 图标 + 版本资源进 exe、根 workspace（当时 8 个、当前 10 个 `rs-*` crate）、`build-rs.ps1` 构建脚本骨架（默认只打测试名）、非生产 bin 的发布排除口径** | **本轮**（未发版） |
 | P7d/P9 剩余 | 与 Go exe 的共存/切换方案、多二进制取舍、正式发版 | 待用户拍板 |
 
 ### P7c 改了哪些文件（逐条登记，供闸门核对）
@@ -23,14 +23,14 @@
 | `src/tray.rs` | **新建**：`tray_windows.go` 全部——常驻托盘线程（独立 OS 线程 = Go `LockOSThread` 的对应物）、`NOTIFYICONDATAW`/`WNDCLASSEXW`/`MSG` 布局、`Shell_NotifyIconW` 挂/摘、`TaskbarCreated` 重挂、单击切换显隐、右键菜单、`trayStartup`/`trayHide`/`trayQuit` |
 | `src/single.rs` | **新建**：命名互斥体单实例（`Local\ProxyDeck-FaxWindow` + `faxPopupMutexGuard` 语义） |
 | `src/faxtool.rs` | **新建**：`ccOpenFax` / `ccFaxWin` / `ccFaxClose` 三条与浮窗常量、`SpawnTarget` 测试缝 |
-| `src/faxwindow.rs` | **新建**：`runFaxWindow` 的对应物（580×784、无边框+客户区铺满、`#fax` 导航、33 桥） |
+| `src/faxwindow.rs` | **新建**：`runFaxWindow` 的对应物（580×784、无边框+客户区铺满、`#fax` 导航；P7c 阶段接入时为 33 桥，当前为 34） |
 | `src/rollover.rs` | **新建**：`rollover.go` 全部——`isStaleImage`、`imagePathOfPID`、`parseNetstatListeners`、`classifyHolders`、`waitBackendHealthy`、`waitPortFree`、`rollOne`/`rollAllWith`/`rollStaleBackends`/`rollAllBackends` |
 | `src/migrate.rs` | **新建**：`internal/appdir/migrate.go` 全部——`legacyStateFiles` 清单（33 条）、`Migrate`、`UpgradePlaintext` |
 | `src/shell_tests.rs` | **新建**：宿主外壳真实行为测试（换血端到端起假进程、端口清理、`headless-error.log`） |
 | `tests/shell_contract.rs` | **新建**：P7c 门禁（传真 3 绑定差分 + 源码锚 + 单实例/Migrate/Upgrade 真值表） |
 | `src/host.rs` | `WindowHost` 接真实 `win32::window_cmd` / `tray::*`；`NoWindowHost` 的 `tray_hide` 文案改成 Go 的「窗口句柄不可用」；新增 `startup_tray` / `close_after_update` |
 | `src/bridge.rs` | `FAX_BINDINGS` 3 条 + 3 个分支 + `Bridge::fax`（`with_fax` 缝）；`Bridge::new` 默认与 `App` 共用同一个 `PluginHost` |
-| `src/webview.rs` | 起窗路径补 DPI/无边框/图标/`trayStartup`/600ms 可见性自愈；33 桥注入；`handle_ipc`/`serve_ui_html`/`window_hwnd` 变 `pub` |
+| `src/webview.rs` | 起窗路径补 DPI/无边框/图标/`trayStartup`/600ms 可见性自愈；P7c 阶段的 33 桥注入；`handle_ipc`/`serve_ui_html`/`window_hwnd` 变 `pub` |
 | `src/dispatch.rs` | `setDPIAware` 最早调；`run_data_dir_init`（`Migrate` + `UpgradePlaintext`）；`Mode::Fax` 接真实浮窗 + 单实例守卫；`Mode::Proxy` 补「僵死端口先清再听」与失败自写 `headless-error.log`；GUI 分支挂 `roll_stale_backends` 后台线程 |
 | `src/state.rs` | `App` 持 `PluginHost`（`plugins()` 访问器）；`App::new` 走 `update::cleanup_old_exe` |
 | `src/update.rs` | 关窗那一步改走 `host::close_after_update` |
@@ -45,7 +45,7 @@
 
 ```
 rs-gui.exe
-├─ 无参                       → GUI（wry + tao 外壳 + 33 个 bridge 绑定 + 托盘 + 600ms 可见性自愈）
+├─ 无参                       → GUI（wry + tao 外壳 + 34 个 bridge 绑定 + 托盘 + 600ms 可见性自愈）
 ├─ -headless                  → rs-proxy（COMMAND 代理核心，库依赖直调 rs_proxy::run；
 │                               僵死端口先清再听；失败自写数据目录 headless-error.log）
 ├─ --plugin-bai   --port N    → rs-bai     ::run
@@ -57,7 +57,7 @@ rs-gui.exe
 ├─ --plugin-vibex  --port N   → rs-vibex   ::run
 ├─ -version                   → `ProxyDeck v3.20.10 (proxy core v1.2.0)`（与 Go 同形）
 └─ --fax                      → 注水专线独立浮窗（580×784、标题「注水专线 · WATER PROBE FX-01」、
-                                进程名互斥体单实例、`#fax` 模式、挂全 33 桥）
+                                进程名互斥体单实例、`#fax` 模式、挂全 34 桥）
 ```
 
 **插件托管形态（P7b）**：GUI 侧的 `ccPluginStart` spawn **本 exe** 的 `--plugin-<id> --port N`
@@ -129,7 +129,7 @@ Select-String -Path app/bridge.go -Pattern 'w\.Bind\("([A-Za-z]+)"'   # → 26 �
 ### 三个绑定已全部提供（P7c 落地）
 
 见 §2.0。ui.html 的实际调用面已由 `tests/ui_html.rs` 反向锁定：
-界面用到的每个 `window.ccX` / `call('X')` 都必须落在这 26 + 4 + 3 之内，出现别的名字即测试红；
+界面用到的每个 `window.ccX` / `call('X')` 都必须落在当前 26 + 5 + 3 个绑定之内，出现别的名字即测试红；
 且该测试还断言界面**确实**用到了那 3 个传真绑定（否则"已提供"这件事就没被测到）。
 
 ## 2.0 注水专线浮窗的 3 个绑定（P7c）
@@ -151,7 +151,7 @@ Select-String -Path app/bridge.go -Pattern 'w\.Bind\("([A-Za-z]+)"'   # → 26 �
 | 尺寸 | 580×784（第 14 轮裁决的机器原生外廓；**不用 CSS zoom**）——与黄金 `fax_window_size` 同值 |
 | 无边框 | `setFrameless` + `framelessFullClient`（子类化吃掉 DWM 保留边框）+ `setClientSize` 钉回外廓 + 窗口图标 |
 | 单实例 | 进程名互斥体 `Local\ProxyDeck-FaxWindow`：已存在 → 找到浮窗置前、本进程自退（**绝不重复弹出**） |
-| 页面 | 同一个 ui.html + `#fax` + 全 33 桥（与主窗桥面一致） |
+| 页面 | 同一个 ui.html + `#fax` + 当前全 34 桥（与主窗桥面一致） |
 | 关闭 | 红圆点 → `ccFaxClose` → `PostMessage WM_CLOSE` 走正常关闭流程（`w.Dispatch(w.Destroy)` 是 0xc0000005 崩溃源，未采用） |
 
 ## 2.1 插件托管的 4 个绑定（P7b）
@@ -199,7 +199,7 @@ Select-String -Path app/bridge.go -Pattern 'w\.Bind\("([A-Za-z]+)"'   # → 26 �
 | 门禁 | 位置 | 判据 |
 |---|---|---|
 | **A. 构建期 ui.html 合同** | `build.rs` | `rs-gui/ui.html` 与 `app/ui.html` 字节不等 → **编译失败** |
-| **B. ui.html 逐字节 + 哈希** | `tests/ui_html.rs` | 内嵌字节 = 仓库 `app/ui.html` 现内容，SHA-256 = `uihtml::UI_HTML_SHA256`；界面调用面 ⊆ 我们提供的绑定（26 + 4，P7c 的 3 个除外） |
+| **B. ui.html 逐字节 + 哈希** | `tests/ui_html.rs` | 内嵌字节 = 仓库 `app/ui.html` 现内容，SHA-256 = `uihtml::UI_HTML_SHA256`；界面调用面 ⊆ 当前 34 个绑定（26 个 Go bridge + 5 个插件绑定 + 3 个传真绑定） |
 | **C. Go↔Rust 差分对照** | `tests/bridge_contract.rs` + `tests/golden/bridge-go-reference.json` | 黄金场景 **9 个 / 90 步命令**逐条比对（归一化后逐字节）+ 落盘文件格式与逻辑内容比对 + 30 个绑定的存在性补跑 + 换血标记 10 例 + spawn argv 逐位断言 |
 | **D. 纯函数用例对照** | 同上（`exit_reason_cases_match_go` / `stamped_writer_cases_match_go`） | 退出原因 8 例（含 >300 字节截断、多字节断口、4KB 尾部读）、`StampedWriter` 6 例（分行/半行/空行/CRLF/多字节），期望值由 Go 侧实采 |
 | **E. 插件托管行为测试** | `src/plugin_hosting_tests.rs`（lib 段，12 条）+ `tests/command_dispatch.rs` | 真起假后端进程（`tests/fixtures/fake-backend.js`）+ 测试端口 1981x：接管/自愈、spawn argv、退出监视三种文案、停堆成功／「杀不掉如实报错」／**按 PID 收掉没上线的子进程**、未知 id、并发探活、失败子模式写诊断文件 |
@@ -332,7 +332,7 @@ G 管「与 Go 同形」（差分 / 源码锚 / 真值表），H 管「真起进
    **P7c 的窗口图标与托盘图标要等这一步才真好使**（`LoadIconW`/`LoadImageW` 现在拿不到资源）。~~
    **P7d-2 已收口**：资源进 exe 了（ID=1），`LoadIconW`/`LoadImageW` 现在能拿到真句柄。
    是否"肉眼可见地好使"仍要人工看一眼（见 §8 人工验收 3/4，附注已改）。
-2. 版本串同步清单从 Go 的 8 处扩展到含 `rs-gui/src/lib.rs` 的 `APP_VERSION`（`CORE_VERSION` 同）。
+2. 当前 `APP_VERSION` 是版本真源；`tests/release_sync.rs` 锁定 12 个镜像值（ui.html 6 + version.rc 4 + README + CHANGELOG）。Go 时期的 8 处是历史口径；`CORE_VERSION` 同步规则另行保留。
 3. 多二进制（每插件一个 exe）与单 exe 的取舍，与 P9 打包合并评估。
 4. `.work/p7c/p7c-go-reference.json` **已入库**（`tests/golden/p7c-go-reference.json`，2.3KB，
    与 `.work` 副本同哈希；门禁优先读入库副本、缺则回落 `.work`——P1 第 4 轮口径）。
@@ -360,7 +360,7 @@ G 管「与 Go 同形」（差分 / 源码锚 / 真值表），H 管「真起进
 | 单实例 | `single::acquire` + `faxtool::fax_popup_mutex_guard`（`Local\ProxyDeck-FaxWindow`） | `shell_contract::single_instance_semantics_match_go_truth_table`（互斥体名/首次放行/二次挡住，与 Go 黄金同值） |
 | 托盘整套 | `tray.rs` 全部（常驻线程、挂/摘图标、`TaskbarCreated`、单击切换、右键菜单、`trayStartup`/`trayHide`/`trayQuit`） | `tray::tests::tray_thread_starts_and_mounts_icon_in_child_process`（子进程里真挂图标）+ `host::tests::no_window_host_reports_like_go`（文案） |
 | `showWindowIfHidden` 的 600ms 自愈 | `webview::run_gui`（`sleep(600ms)` → `win32::show_window_if_hidden`，与 Go `main.go:287-297` 同序） | ⚠ 只能**人工**验（见 §8）；`win32` 侧只锁了「句柄为 0 时不炸」 |
-| `--fax` 浮窗 | `faxwindow::run_fax_window` + `dispatch::Mode::Fax`（单实例守卫 → 起窗） | `faxwindow::tests`（33 桥名、ui.html 的 `#fax` 分支存在）+ §8 人工清单 |
+| `--fax` 浮窗 | `faxwindow::run_fax_window` + `dispatch::Mode::Fax`（单实例守卫 → 起窗） | `faxwindow::tests`（34 桥名、ui.html 的 `#fax` 分支存在）+ §8 人工清单 |
 | 最后 3 个绑定 | `bridge::FAX_BINDINGS` + 3 个分支 + `ui_html.rs` 反向锁定 | `shell_contract` 的差分 + 源码锚 + 句柄真值表 |
 | `rollStaleBackends` + 换血接入启动流程 | `rollover.rs` 全部；`dispatch::Mode::Gui` 起后台线程跑（**只在 GUI 分支**） | `shell_tests`（端到端换血、真 netstat 下关着的端口保持关闭）+ `rollover::tests`（与 Go 单测同款真值表 6 组） |
 | `appdir.Migrate` + `UpgradePlaintext` | `migrate.rs`；`dispatch::run_data_dir_init` 在任何状态文件读写之前 | `shell_contract`（4 条语义 + 形态 + 清单 33/5）+ `migrate::tests`（9 条） |
@@ -374,8 +374,8 @@ G 管「与 Go 同形」（差分 / 源码锚 / 真值表），H 管「真起进
   **P7d-2 已收口**：`rs-gui/winres.rc` + `version.rc` + `icon.ico`，`build.rs` 经
   `embed-resource` 编译进 exe（资源 ID = 1，与 `win32.rs`/`tray.rs`/Go 三处同源）。
   见下方「P7d-2」节。
-- 版本串同步清单从 Go 的 8 处扩展到含 `rs-gui/src/lib.rs` 的 `APP_VERSION`：
-  `version.rc` 的四个数字以 `APP_VERSION` 为真源，`tests/winres_contract.rs` 拦漂移。
+- `APP_VERSION` 为版本真源；当前 12 个镜像值由 `tests/release_sync.rs` 锁定，
+  `version.rc` 的四个数字另由 `tests/winres_contract.rs` 核对。
 - 多二进制与单 exe 的取舍与 P9 打包合并评估（仍未做，待用户拍板）。
 
 ### P7d-2（打包形态 mechanics）——**本轮已做**
@@ -383,7 +383,7 @@ G 管「与 Go 同形」（差分 / 源码锚 / 真值表），H 管「真起进
 | 简报要求 | 落地位置 | 门禁 |
 |---|---|---|
 | Windows 图标/版本资源（`winres` 或 `embed-resource` + `.rc`，与 `win32.rs`/`tray.rs` 资源 ID 对齐） | `rs-gui/winres.rc`（`1 ICON "icon.ico"` + `#include "version.rc"`）、`rs-gui/version.rc`（`1 VERSIONINFO`，FileVersion 3.20.10.0）、`rs-gui/icon.ico`（`app/icon.ico` 的逐字节副本）、`build.rs` 的 `embed_resource::compile`（`manifest_required()`：**编不进去就构建失败**，不静默降级） | `tests/winres_contract.rs` 3 条（图标逐字节 + 版本号同源 + 资源 ID/ASCII 约定）；构建期 `build.rs` 字节比对 |
-| 根 workspace `Cargo.toml`（8 crate + 版本统一口径说明，**不改各 crate 版本号**） | 仓库根 `Cargo.toml`（`members` 8 条 + `resolver = "2"` + 版本统一口径注释）+ 根 `Cargo.lock`（唯一锁文件）；8 份成员级 `Cargo.lock` 删除；8 份成员级 `[profile.release]` 上移为工作区唯一真源 | `cargo build` / `cargo test`（见下） |
+| 根 workspace `Cargo.toml`（当前 10 个 crate；P7d-2 初建时为 8 个，**不改各 crate 版本号**） | 仓库根 `Cargo.toml`（当前 `members` 10 条 + `resolver = "2"`；初建时迁入的 8 份成员级 `Cargo.lock` 删除，根 `Cargo.lock` 为唯一锁文件；原有 8 份成员级 `[profile.release]` 上移为工作区唯一真源） | `cargo build` / `cargo test`（见下） |
 | 构建脚本骨架（`cargo build --release` + 产物改名 + SHA-256 校验，**默认只打测试名**） | 仓库根 `build-rs.ps1`（5 步：构建 → SHA-256 → 真跑 `--version` → 读 exe 版本资源 → 拷到测试名 `ProxyDeck.rs-build.exe`）；`-Final` 必须同时给 `-ConfirmOverwrite` 才可能产出 `ProxyDeck.exe` | 脚本自身把 `--version`/版本资源/哈希一致性都当闸门；见下「门禁实测」 |
 | `p8b3-diff-run` 等非生产 bin 的发布排除口径 | `rs-tuanjie/Cargo.toml`：`[[bin]] p8b3-diff-run` 加 `required-features = ["diff-runner"]`（默认不构建） | `cargo build --release` 产物清单里没有它；需要时 `--features diff-runner` 照旧可编 |
 | 更新过期文档 | 本文件 + `rs-bai/README.md` + `rs-tuanjie/README.md` + `src/win32.rs`/`src/tray.rs` 里「还没有图标资源」的注释 | — |
@@ -391,7 +391,7 @@ G 管「与 Go 同形」（差分 / 源码锚 / 真值表），H 管「真起进
 **P7d-2 门禁实测**（命令与真实输出存档在 `.work/p7d2/`）：
 
 ```powershell
-# 1) workspace 全绿（8 成员，一次 cargo test；CARGO_TARGET_DIR=E:\cargo-target\workspace）
+# 1) P7d-2 原始记录：workspace 全绿（当时 8 成员；当前 10 成员，一次 cargo test；CARGO_TARGET_DIR=E:\cargo-target\workspace）
 cargo build            # Finished dev profile，0 warning
 cargo test --workspace # 全绿（lib/集成/文档测试逐条见 .work/p7d2/ws-test-final2.txt）
 # 2) release 产物（测试名）能启动并过 --version + 版本资源进 exe（脚本内置 3 道）

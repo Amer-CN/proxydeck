@@ -5,7 +5,7 @@
 //!   * 窗口（540×760，标题同 Go `appTitle`）+ **无边框** + **窗口图标** + **DPI 感知**
 //!   * 界面经 `127.0.0.1:随机端口` 的进程内 HTTP 服务提供（**与 Go 同款**：
 //!     `http://localhost` 属安全上下文，ui.html 的 `navigator.clipboard` 等 API 才可用）
-//!   * 33 个桥函数（26 + 4 插件托管 + 3 传真）注入 + IPC 派发到 [`Bridge::dispatch`]
+//!   * 34 个桥函数（26 个 Go bridge + 5 个插件托管 + 3 个传真）注入 + IPC 派发到 [`Bridge::dispatch`]
 //!   * **托盘常驻**（起窗即挂图标）+ **600ms 可见性自愈**（一键更新重启后旧窗仍持前台时
 //!     新窗会停在不可见——Go 第 47 轮那条自愈）
 //!
@@ -127,7 +127,8 @@ pub fn handle_ipc(bridge: &Bridge, body: &str) -> Option<(u64, String)> {
     Some((id, serde_json::to_string(&out).ok()?))
 }
 
-/// 注入的 JS 桥：把 33 个绑定名（26 个 bridge.go + 4 个插件托管 + 3 个传真）定义成全局函数，
+/// 注入的 JS 桥：把 34 个绑定名（26 个 Go-compatible + 5 个插件绑定 + 3 个传真）定义成全局函数，
+/// Go reference baseline: 26 bridge.go + 4 plugin bindings + 3 fax；Rust 新增第 5 个插件绑定。
 /// 返回 Promise（ui.html 用 `Promise.resolve(window['cc'+fn](...))`，串与 Promise 都吃）。
 pub fn bridge_shim() -> String {
     let names: Vec<String> = BINDINGS
@@ -217,7 +218,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shim_defines_all_33_bindings() {
+    fn shim_defines_all_34_bindings() {
         let js = bridge_shim();
         for n in BINDINGS {
             assert!(js.contains(&format!("\"{n}\"")), "注入脚本缺少 {n}");

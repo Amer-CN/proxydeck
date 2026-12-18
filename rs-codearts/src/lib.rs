@@ -19,7 +19,7 @@
 //!   与 `prompt_cache_key`，并同步 `model` / `model-id` / `model-name` 三处；
 //! * 业务错误可能以 HTTP 200 返回（`error_code`），首事件预检在发响应头之前转成真错误；
 //! * `glm-5.3` 只支持流式 → 对上游**永远**发 stream=true，客户端要非流式就本地聚合；
-//! * 每账号并发上限 3，`x-ot-session-id` 按 AK 派生并复用，不每请求随机。
+//! * 每账号并发上限 3，`x-ot-session-id` 按稳定账号身份派生并复用，AK 轮换不改变它。
 
 pub mod account_lock;
 pub mod accounts;

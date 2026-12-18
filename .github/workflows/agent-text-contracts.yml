@@ -1,0 +1,103 @@
+name: Agent text contracts
+
+on:
+  pull_request:
+    paths:
+      - '.gitattributes'
+      - 'CLAUDE.md'
+      - 'CHANGELOG.md'
+      - 'README.md'
+      - '**/*.md'
+      - 'app/ui.html'
+      - 'build-rs.ps1'
+      - 'Cargo.toml'
+      - 'rs-bai/Cargo.toml'
+      - 'rs-codearts/Cargo.toml'
+      - 'rs-codebuddy/Cargo.toml'
+      - 'rs-comate/Cargo.toml'
+      - 'rs-opencode/Cargo.toml'
+      - 'rs-proxy/Cargo.toml'
+      - 'rs-qoder/Cargo.toml'
+      - 'rs-tuanjie/Cargo.toml'
+      - 'rs-vibex/Cargo.toml'
+      - 'rs-*/README.md'
+      - 'plugins/*/README.md'
+      - 'plugins/codebuddy2api/Dockerfile'
+      - 'rs-opencode/src/discover.rs'
+      - 'rs-bai/src/lib.rs'
+      - 'rs-codearts/src/lib.rs'
+      - 'rs-tuanjie/src/lib.rs'
+      - 'rs-gui/src/webview.rs'
+      - 'rs-gui/src/lib.rs'
+      - 'rs-gui/src/uihtml.rs'
+      - 'rs-gui/ui.html'
+      - 'rs-gui/tests/release_sync.rs'
+      - 'rs-gui/tests/ui_html.rs'
+      - 'rs-gui/version.rc'
+      - 'tools/**'
+      - 'tools/tests/module-doc-contracts.test.cjs'
+      - '.github/workflows/agent-text-contracts.yml'
+  push:
+    paths:
+      - '.gitattributes'
+      - 'CLAUDE.md'
+      - 'CHANGELOG.md'
+      - 'README.md'
+      - '**/*.md'
+      - 'app/ui.html'
+      - 'build-rs.ps1'
+      - 'Cargo.toml'
+      - 'rs-bai/Cargo.toml'
+      - 'rs-codearts/Cargo.toml'
+      - 'rs-codebuddy/Cargo.toml'
+      - 'rs-comate/Cargo.toml'
+      - 'rs-opencode/Cargo.toml'
+      - 'rs-proxy/Cargo.toml'
+      - 'rs-qoder/Cargo.toml'
+      - 'rs-tuanjie/Cargo.toml'
+      - 'rs-vibex/Cargo.toml'
+      - 'rs-*/README.md'
+      - 'plugins/*/README.md'
+      - 'plugins/codebuddy2api/Dockerfile'
+      - 'rs-opencode/src/discover.rs'
+      - 'rs-bai/src/lib.rs'
+      - 'rs-codearts/src/lib.rs'
+      - 'rs-tuanjie/src/lib.rs'
+      - 'rs-gui/src/webview.rs'
+      - 'rs-gui/src/lib.rs'
+      - 'rs-gui/src/uihtml.rs'
+      - 'rs-gui/ui.html'
+      - 'rs-gui/tests/release_sync.rs'
+      - 'rs-gui/tests/ui_html.rs'
+      - 'rs-gui/version.rc'
+      - 'tools/**'
+      - 'tools/tests/module-doc-contracts.test.cjs'
+      - '.github/workflows/agent-text-contracts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  text-contracts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify local text contracts
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File tools/check-clean-tree.ps1 -Root .
+          pwsh -NoProfile -File tools/tests/check-clean-tree.tests.ps1 -Root .
+          pwsh -NoProfile -File tools/tests/build-rs-final-gate.tests.ps1 -Root .
+          node tools/verify-agent-text.cjs --root .
+          node tools/check-changelog.cjs --root .
+          node --test tools/tests/verify-agent-text.test.cjs
+          node --test tools/tests/check-changelog.test.cjs
+          node --test tools/tests/module-doc-contracts.test.cjs

@@ -1,5 +1,9 @@
 # 黄金基准（rs-vibex）
 
+> **历史 Go 来源说明**：下方 Go/`internal/` 采集步骤仅记载黄金来源；当前检出不含该 Go 实现，不能在此检出重跑。
+> 当前 Rust 门禁：`cargo test -p rs-vibex --test golden_vibex -- --nocapture`。
+> 基准、归一化、体积档位与显式 `SKIP` 说明保留不变。
+
 `golden-vibex-go.json` —— P4 的**唯一**对齐基准，由 Go 侧临时采集器
 `internal/vibex/zz_vibex_golden_collect_test.go` 真实跑出来（采集器跑完即删，留档
 `.work/rust-rewrite/collect-vibex_test.go`）。
@@ -18,7 +22,7 @@
 `FAKESIG`）。上游是采集器进程内起的**假 VibeX**（REST + 手写 WS 握手），全程不出网、
 不占任何现行端口。
 
-## 怎么重采
+## 历史 Go 重采步骤（仅 provenance；当前实现已移除）
 
 ```powershell
 # 0) 前提：Go 工具链在位；采集器留档在 .work/rust-rewrite/collect-vibex_test.go

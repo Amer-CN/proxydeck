@@ -1,5 +1,9 @@
 # tests/golden —— P7a 桥接层的黄金基准
 
+> **历史 Go 来源说明**：下方 Go/`app/` 采集步骤只记载基准来源；当前检出不含该 Go 宿主，不能在此重跑。
+> 当前 Rust 门禁：`cargo test -p rs-gui --test bridge_contract -- --nocapture`。
+> 桥接黄金与路径/字段归一化口径未改。
+
 ## `bridge-go-reference.json`
 
 **来源**：`.work/rust-rewrite/_p7a_collect_test.go`（原样留档；执行时临时拷进 `app/` 跑完即删）
@@ -11,7 +15,7 @@
 3. 用 `reflect.Call` 按位置传实参调用，逐条记录返回串；
 4. 顺带记录场景目录里的落盘文件（相对路径 → 内容）。
 
-复采命令：
+历史 Go 复采命令（仅 provenance；当前实现已移除）：
 
 ```powershell
 Copy-Item .work/rust-rewrite/_p7a_collect_test.go app/zz_p7a_collect_test.go -Force

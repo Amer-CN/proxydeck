@@ -1,7 +1,7 @@
 # rs-qoder —— ProxyDeck Qoder 插件（8785）的 Rust 重写
 
-> 绞杀者路线 **P3**：等价替换 `internal/qoder`（阿里 Qoder），先在测试端口独立跑通。
-> **不注册进 `app/plugins.go`**、不动 Go 构建、不碰任何现行服务端口（尤其 8785）。
+> 绞杀者路线 **P3** 的初始验证曾以独立 crate 跑在测试端口。当前 `rs-gui` 已注册 `qoder` 与
+> `qoder-intl` 并将两者分发到 `rs-qoder::run`；GUI 注册端口为 8785，以下对照命令仍使用隔离测试端口。
 
 ## 形态
 
@@ -21,7 +21,7 @@ cargo build
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
-| `--plugin-qoder` | 关 | 与 Go 侧同名占位开关（GUI 不会 spawn 本 crate） |
+| `--plugin-qoder` | 关 | GUI 分发器也使用此子模式入口 |
 | `--port` | `8785` | 与 Go 侧同值；对照一律显式给测试端口 |
 | `--host` | `127.0.0.1` | 回环 |
 | `--region` | `CN` | `CN` / `INTL`。**只提供「整套默认值」**（登录态目录 / worker 路径 / 额度接口），显式覆盖参数优先 |

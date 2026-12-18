@@ -1,5 +1,9 @@
 # rs-qoder 黄金基准（入库）
 
+> **历史 Go 来源说明**：下方 Go/`internal/` 采集流程仅记录基准来源；当前仓库不再包含该 Go 实现，不能在此检出重跑。
+> 当前 Rust 门禁：`cargo test -p rs-qoder --test golden_qoder -- --nocapture`；查看显式跳过与汇总时保留 `--nocapture`。
+> 黄金、机器路径归一化与 DPAPI/路径 `SKIP` 口径未改。
+
 本目录的四份材料都是**真 Go 侧 `internal/qoder` 采收**（或由它现制）的，Rust 实现按它们
 逐字节对齐（门禁：`tests/golden_qoder.rs`）。
 
@@ -56,7 +60,7 @@ libtest 的行为，不是门禁在偷偷放过。
 该组会打 `SKIP(machine-path): ...` 并计入汇总，**不会**报成差异。要恢复满覆盖就重采基准
 （重采会把新机器的字面量写进 `meta.machine_paths`）。
 
-## 怎么再采
+## 历史 Go 再采流程（仅 provenance；当前实现已移除）
 
 采集需要**临时往 `internal/qoder/` 放一个同包的 `_test.go`**（只有同包才能指到
 `flattenMessages` / `chunkJSON` / `completeJSON` / `resolveModel` / `isQuotaError` /
@@ -148,4 +152,3 @@ node .work/rust-rewrite/_diffqoder-p3.mjs .work/rust-rewrite/_repro-qoder-a1.jso
 所以 `auth-fixture/Local State` 两次采集的密文不同——但两者解出来的 AES key 相同
 （采集器写死 `key[i] = i*7%251`），解密后的 payload 与 Golden 里的期望值完全一致，
 门禁实测照样全绿。入库时「夹具与基准同批采」只是图个整齐，**不是必须**。
-

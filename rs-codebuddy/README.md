@@ -137,7 +137,7 @@
 ```powershell
 cd rs-codebuddy
 $env:CARGO_TARGET_DIR="E:\cargo-target\workspace"   # 所有 crate 共用；F: 盘紧张时的外置缓存
-cargo test                                            # 61 单测 + 3 P5a 黄金 + 8 合同 + 5 P5b 门禁 + 2 hy4 + 3 刷新 + 2 P5c 黄金 + 7 P5c 接线 = 91
+cargo test                                             # 完整 crate 测试；条数以当前 Cargo 输出为准
 cargo test -- --nocapture                             # 看「跳过/allowance」汇总行
 
 # 起一个测试实例（**别用 8787/8789**）
@@ -153,7 +153,7 @@ cargo run -- --port 18786 --region INTL --desensitize
 `--upstream-base`（对照/回放用）、`--cred-stub <json>`（测试缝，见第四节）、`--auth-dir`、
 `--diag-dir`、`--pool-dir`（后三个都是对照用覆盖；默认走 `CODEBUDDY_AUTH_DIR` /
 `appdir::data_dir()`）。
-`--desensitize` **传了就拒绝启动**（属 P5c，不静默忽略）。
+`--desensitize` 是合法开关，已接入生产装配和聊天请求的脱敏路径。
 
 ## 三、门禁与证据
 
@@ -170,10 +170,10 @@ cargo run -- --port 18786 --region INTL --desensitize
   * **区域配置与候选池**逐字段门禁（CN/INTL 的 base_url / UA / force_system / no_refresh / no_probe）。
   * 基准与再生成链见 `tests/golden/README.md`。
 * **HTTP 合同** `tests/http_contract.rs`：路由边界（404/405/CORS/尾斜杠）、
-  `/v1/stats`（P5c）仍 501、P5b 三条端点已放开（`/quota` 不再 501、无池 `/v1/accounts` 500、
+  `/v1/stats`（P5c）真实应答（GET/POST 均 200）、P5b 三条端点已放开（`/quota` 不再 501、无池 `/v1/accounts` 500、
   `/v1/failover` **生产缺省** `enabled:true`）、`//v1/models` 的**已知差异对照**（Rust 404 / Go 307）、
   HEAD 的 `content-length` 自洽、**>2MB 请求体必须逐字节到上游**（防退回 axum 的 2MB 默认上限）、
-  凭据层报错时 `/health` 如实报错、`--desensitize` 拒绝启动。
+  凭据层报错时 `/health` 如实报错、`--desensitize` 已放行并接线。
 * **刷新链与并发** `tests/p5b_refresh.rs`（P5b 修正轮补）：近过期夹具 + 假刷新端点，
   覆盖「明文 / `$wbEncrypted` 信封」两种形态的回写（**解密后明文 + 键集合**比对，
   nonce 随机不能逐字节比）；两线程异号 `headers_for` 的确定性对撞 + 持续交错，

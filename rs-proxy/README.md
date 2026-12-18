@@ -1,6 +1,6 @@
 # rs-proxy —— ProxyDeck COMMAND 代理的 Rust 等价实现（绞杀者路线 P6）
 
-> **状态：测试端口可跑的试点件，未接入 GUI / 未切流。** 不动 55990，不改 `app/`，不参与发版。
+> **状态：已接入 `rs-gui` 的 `-headless` 分发，可在测试端口运行；55990 尚未切流。** 不动 55990，不改 `app/`，不参与发版。
 >
 > 替换对象：`internal/proxy`（9 文件）+ `internal/api`（4 文件）+ `internal/server`（1 文件）
 > + `internal/appdir` 的COMMAND 代理由到的那部分 + `internal/clientcwd` + `internal/version`。
@@ -101,6 +101,7 @@ cargo run -- --port 18790            # 测试端口，别用 55990
 |---|---|
 | `tests/golden_proxy.rs` | **黄金门禁**：纯函数段（C1~C14 逐字节）+ 场景段（52 场景 / 125 步：下游状态/头/体 + 上游方法/路径/体/合同头） |
 | `tests/http_contract.rs` | **硬合同**：3.6MB 体到达上游、404/405 三件套、`json.Encoder` 末尾换行、`/v1/usage` 缓存形态、无 key 401 三形状、基准存在性守门 |
+| `tests/live_stream_contract.rs` | 假上游停顿期间验证 chat / Responses / Anthropic 首帧先到；非流式仍返回完整 JSON（不连真实上游） |
 | `tests/golden/golden-proxy-go.json` | 真 Go 采收的基准（3.7 MB，SHA-256 `7AD9A99D…`），再采集链见 `tests/golden/README.md` |
 
 跑法（Huorong 会删刚链接的测试 exe，必须用绕行脚本）：

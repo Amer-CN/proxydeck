@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve the raw embedded UI blobs regardless of core.autocrlf.
+app/ui.html -text
+rs-gui/ui.html -text

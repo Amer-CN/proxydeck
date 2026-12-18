@@ -1,8 +1,8 @@
 # ProxyDeck 开发入口地图
 
-更新：2026-11-26（降低接手成本分支）。本文只写**当前代码里谁拥有什么、从哪进**；
+更新：2026-12-18。本文只写**当前代码里谁拥有什么、从哪进**；
 运行态 PID/端口/版本以 `tools/status-facts.ps1` 输出为准，不在本文手抄。历史迁移过程见
-`CLAUDE.md` 与 `CHANGELOG.md`，本文不复述。
+`CHANGELOG.md` 与 git 历史，本文不复述。
 
 ## 1. 单 exe 与进程归属
 
@@ -20,6 +20,10 @@
   rename）与写标记；`rs-gui/src/rollover.rs` 的 `UpdatePlan` 区分
   `AfterSuccessfulUpdate`（有标记，全量换血）与 `IdentifiedOldImage`（无标记，只动已证实
   `*.old*` 镜像）。空闲端口不点火、核心 55990 不换血、未知镜像不动。
+- 端口以代码注册表为准：GUI 插件 `tuanjie` 8788、`codebuddy` 8787、`codebuddy-intl` 8789、
+  `bai` 8891、`comate` 8786、`qoder` 8785、`qoder-intl` 8791、`vibex` 8790、`opencode` 8784、
+  `codearts` 8793（`rs-gui/src/plugins.rs::plugin_defs`）；COMMAND 代理默认 55990
+  （`rs-proxy/src/lib.rs::Args`）。Comate 的本机 zulu serve 8792 是兼容传输依赖，不是 GUI 注册插件端口。
 
 ## 2. 两条主调用链
 
@@ -54,7 +58,7 @@ hostApi.call(name, args)
 ### 2.2 各平台请求链
 
 共同形状：**请求准备 → 凭据/账号获取 → 单次上游尝试 → 提交前校验 → 策略决策 → 响应交付**。
-平台策略不共享算法，只共享已证明一致的原语（如 Go 字符串转义、SSE 行读取）。
+平台策略不共享算法，只共享经测试证明一致的原语（如 JSON 字符串转义、SSE 行读取）。
 
 | 平台 | 入口 | 账号/凭据所有者 | 响应提交点 |
 |---|---|---|---|
@@ -62,13 +66,13 @@ hostApi.call(name, args)
 | 团结 (`rs-tuanjie`) | `rs-tuanjie/src/chat.rs::handle_chat` | `accounts::AccountPool` + `request_lifecycle::CredentialRoute` | 流式：`FinishGuard` 随流；非流式：写完前释放 |
 | WorkBuddy (`rs-codebuddy`) | `chat::handle_chat` | `pool::AccountPool`（初选与换号都按最终 `sent_model`） | 200 流头：`ChunkReader` 嗅探后交付 |
 | 码道 (`rs-codearts`) | `lib.rs::chat_core` | `accounts::AccountManager`（稳定 ID、revision、OS 锁、续期协调） | `response::prepare_response` 成功后提交 |
-| Comate (`rs-comate`) | `lib.rs::handle_chat` | 本机登录态 / zulu | 现有流式转发 |
+| Comate (`rs-comate`) | `lib.rs::handle_chat` | 本机登录态 | `Transport::from_env()` 默认云直连；仅显式 `COMATE_TRANSPORT=zulu|serve|legacy` 走本机 zulu（见 `rs-comate/src/lib.rs`） |
 | Qoder (`rs-qoder`) | `lib.rs` HTTP 入口 | `auth::load_auth`（DPAPI+AES-GCM） / worker | 现有转发 |
 | 其他插件 | 各自 `lib.rs` 路由表 | 见各 README | 见各 README |
 
 关键不变量：
-- 团结签名种子、两层 HMAC、会话头、UA、换 key 端点与请求字节顺序是**红线**，
-  详见 `CLAUDE.md` 红线一节；任何重构不得触碰。
+- 团结签名、会话、UA、换 key 端点与请求字节顺序是安全保护面；规则见 `CLAUDE.md`，
+  对照证据见 `rs-tuanjie/tests/golden_p8a.rs` 与 `rs-tuanjie/tests/golden/README.md`。
 - WorkBuddy 200 流头按**协议完成度**判定，不把网络块边界当帧边界。
 - 码道 HTTP4xx / HTTP200 JSON / HTTP200 首 SSE 业务错误在提交前统一交回账号策略；
   提交后（流式首帧已发）不换号重放。
@@ -120,10 +124,10 @@ cargo test -p rs-gui --test release_sync
 
 ## 5. 保护区与发布纪律
 
-- 团结凭证链（种子/签名/会话/UA/换 key 端点/请求字节顺序）：见 `CLAUDE.md` 红线。
+- 团结凭证链（种子/签名/会话/UA/换 key 端点/请求字节顺序）属于安全保护面：规则见根文件[当前保护边界](../CLAUDE.md#L15)，实证入口见 [golden_p8a.rs](../rs-tuanjie/tests/golden_p8a.rs) 与 [Golden README](../rs-tuanjie/tests/golden/README.md)。
 - bridge：`cc` 函数名、位置参数、JSON 字符串返回与字节形态是合同（`rs-gui/tests/bridge_contract.rs`）。
 - 冻结黄金：`**/tests/golden/**` 不改；UI 副本与哈希由 `ui_html`/`build.rs` 双重门禁。
 - 版本：多处锚点必须同源（`release_sync`）；**历史 CHANGELOG/CHANGELOG_DATA 条目不回改**；
-  发版只由用户统一执行，见 `CLAUDE.md`「攒版发布」。
+  发版只由用户统一执行，见根文件[发布授权规则](../CLAUDE.md#L9)。
 - 运行中的服务：停止/换装前必须先告知用户并等确认；测试用 `--port 18788` 等测试端口。
 ```

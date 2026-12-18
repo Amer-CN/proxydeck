@@ -1,4 +1,4 @@
-# sync-ui.ps1 —— UI 唯一源 → 内嵌副本 + 哈希/长度常量同步。
+﻿# sync-ui.ps1 —— UI 唯一源 → 内嵌副本 + 哈希/长度常量同步。
 #
 # -Check : 只校验（副本逐字节、常量哈希/长度与原件一致）；不一致 exit 1。
 # -Write : 复制 app/ui.html → rs-gui/ui.html，并只改 uihtml.rs 的 UI_HTML_SHA256 / UI_HTML_LEN。

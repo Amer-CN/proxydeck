@@ -46,6 +46,8 @@ python codely2api.py
 start_codely.bat
 ```
 
+`start_codely.bat` 含机器本地的工作目录，**不可移植**；在其他机器使用前先检查并改为本仓库路径，或直接运行 `python codely2api.py`。
+
 看到监听 `http://127.0.0.1:8788` 就说明起来了。
 
 ## 验证
@@ -54,6 +56,8 @@ start_codely.bat
 curl http://127.0.0.1:8788/health
 curl http://127.0.0.1:8788/v1/models
 ```
+
+> 安全提示：`/health` 会返回当前 `cli_api_key` 的前 10 个字符及省略号；服务默认只绑定 `127.0.0.1`，不要将端口暴露到网络。
 
 ## 可用模型
 
@@ -91,6 +95,8 @@ curl http://127.0.0.1:8788/v1/chat/completions \
 
 团结 Cowork 桌面端登录后，会在 `~/.codely-cli/oauth_creds.json` 保存凭据：
 
+当前代码仅读取该 JSON 中必需的 `access_token` 与可选的 `org_id`；若存在 `~/.codely-cli/org.json` 且包含对应用户，则再用 `user_id` 查 `accounts[user_id].currentOrgId`。`cli_api_key` 由团结接口获取，不从本地 JSON 读取。下面字段块是早期记录示例，不是当前输入 schema。
+
 ```json
 {
   "access_token": "eyJhbGci...",
@@ -125,6 +131,8 @@ User-Agent: codely-cli/1.0.0-release.43 (win32; x64)
 x-litellm-session-id: {random-uuid}
 ```
 
+当前源码使用 `codely-cli/1.0.0-rc.58 (win32; x64)` 作为 `User-Agent`，并附加 `X-Codely-Signature`。签名由代码根据请求 path 与秒级时间戳动态生成；上方较早的抓包头示意不代表当前实现，也不在本文记录任何 key 或签名值。
+
 ### 关键发现过程
 
 1. **直接用 access_token 调 LiteLLM** → 401 Unauthorized
@@ -144,11 +152,9 @@ x-litellm-session-id: {random-uuid}
 | `start_codely.bat` | Windows 启动脚本 |
 | `requirements.txt` | Python 依赖 |
 
-## 环境变量
+## 配置
 
-| 变量 | 说明 | 默认值 |
-|------|------|--------|
-| `CODELY_AUTH_DIR` | oauth_creds.json 所在目录 | `~/.codely-cli` |
+当前实现未提供登录目录环境变量覆盖；凭据文件路径固定为 `~/.codely-cli/oauth_creds.json`，组织补充文件为 `~/.codely-cli/org.json`。
 
 ## 免责声明
 

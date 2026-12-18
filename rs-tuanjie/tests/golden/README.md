@@ -1,5 +1,9 @@
 # P8a 黄金基准（入库副本）
 
+> **历史 Go 来源说明**：本文的 Go/`internal/` 采集器与 `go test` 命令仅记录当时的黄金来源，当前检出不含该 Go 实现，不能在此重跑。
+> 当前 Rust 门禁：`cargo test -p rs-tuanjie --test golden_p8a --test golden_p8b -- --nocapture`；其他切片门禁按对应测试文件名运行。
+> 黄金文件、逐字节/逐字段比较、规范化和显式跳过口径均保留不变。
+
 P8a 门禁（`../golden_p8a.rs`）优先读本目录，缺则回落 `.work/p8a/`（与 rs-bai 同规：**干净检出
 也能跑**，不依赖 gitignore 的 `.work/`）。
 
@@ -14,7 +18,7 @@ P8a 门禁（`../golden_p8a.rs`）优先读本目录，缺则回落 `.work/p8a/`
 
 解析任意一份：`node tests/golden/tls/parse-clienthello.mjs tests/golden/tls/*.bin`
 
-## 再生成链（P8a；**2026-10-16 P8b 已把采集器源码留档并实测复现**）
+## 历史 Go 再生成链（P8a；仅 provenance，当前实现已移除）
 
 采集器源码留档在 `.work/p8a/`（gitignore，不进库）：
 `zz_p8a_golden_test.go`（签名/重排/UA/头集合/线上字节）、`zz_p8a_hello_sni_test.go`（ClientHello 记录）。

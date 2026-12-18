@@ -68,13 +68,29 @@ param(
   [switch]$CleanTarget,
 
   # Debug-only opt-out: keep the target dir even for -Final.
-  [switch]$KeepTarget
+  [switch]$KeepTarget,
+
+  # Test-only: run Final preflight and release gates, then stop before build/copy/cleanup.
+  [switch]$TestReleaseGates
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = $PSScriptRoot
+
+# This must be the first operational gate for release packaging. The checker uses
+# local git status only; ignored files are intentionally excluded.
+if ($Final -or $TestReleaseGates) {
+  $cleanTreeGate = Join-Path $root 'tools/check-clean-tree.ps1'
+  Write-Host "[preflight] clean-tree gate ($cleanTreeGate)"
+  & pwsh -NoProfile -File $cleanTreeGate -Root $root
+  $cleanTreeExit = $LASTEXITCODE
+  if ($cleanTreeExit -ne 0) {
+    Write-Host ("[failed] Final clean-tree gate exit {0}; no tests/build/copy/cleanup were run" -f $cleanTreeExit) -ForegroundColor Red
+    exit 1
+  }
+}
 
 # -- shared target dir (all crates compile into ONE cache; F: has little room) --
 if (-not $env:CARGO_TARGET_DIR) {
@@ -146,21 +162,44 @@ else { $cleanupText = 'keep target dir' }
 Write-Host ("cleanup     : {0}" -f $cleanupText)
 Write-Host ""
 
-# -- 1. cargo build -----------------------------------------------------------
-$cargo = Get-Command cargo -ErrorAction SilentlyContinue
-if (-not $cargo) { Write-Host "[failed] cargo not on PATH" -ForegroundColor Red; exit 1 }
-
 # -- 0. release gates (FINAL only) --------------------------------------------
-# Why here: the version strings live in 14 hand-copied anchors (ui.html 6 + version.rc
-# 4 + README + CHANGELOG + CLAUDE.md + APP_VERSION). 2026-11-24 retro found CLAUDE.md
-# still said v4.10.0 after v4.10.2 was tagged. Tests catch that, but only if someone
-# runs them at the one moment it matters: packaging. So -Final refuses to build when
-# the anchors disagree. See rs-gui/tests/release_sync.rs and docs/retro-2026-11-24.md.
-if ($Final) {
-  Write-Host "[0/5] release gates (cargo test -p rs-gui --test release_sync --test ui_html)"
+# -Final refuses to build unless the local text and release contracts pass.
+# TestReleaseGates runs this same block in a disposable fixture, without building.
+if ($Final -or $TestReleaseGates) {
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if (-not $node) { Write-Host "[failed] node not on PATH" -ForegroundColor Red; exit 1 }
+
+  Write-Host "[0/6] agent text check (node tools/verify-agent-text.cjs --root $root)"
+  & node (Join-Path $root 'tools/verify-agent-text.cjs') --root $root
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ("[failed] agent text check exit {0}" -f $LASTEXITCODE) -ForegroundColor Red
+    exit 1
+  }
+  Write-Host "[0/6] agent text tests (node --test tools/tests/verify-agent-text.test.cjs)"
+  & node --test (Join-Path $root 'tools/tests/verify-agent-text.test.cjs')
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ("[failed] agent text tests exit {0}" -f $LASTEXITCODE) -ForegroundColor Red
+    exit 1
+  }
+
+  Write-Host "[0/6] clean-tree self-test (pwsh tools/tests/check-clean-tree.tests.ps1)"
+  & pwsh -NoProfile -File (Join-Path $root 'tools/tests/check-clean-tree.tests.ps1') -Root $root
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ("[failed] clean-tree self-test exit {0}" -f $LASTEXITCODE) -ForegroundColor Red
+    exit 1
+  }
+
+  Write-Host "[0/6] CHANGELOG gate (node tools/check-changelog.cjs --root $root)"
+  & node (Join-Path $root 'tools/check-changelog.cjs') --root $root
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ("[failed] CHANGELOG gate exit {0}: fix CHANGELOG.md before packaging" -f $LASTEXITCODE) -ForegroundColor Red
+    exit 1
+  }
+
+  Write-Host "[0/6] release gates (cargo test -p rs-gui --locked --test release_sync --test ui_html)"
   Push-Location $root
   try {
-    & cargo test -p rs-gui --test release_sync --test ui_html
+    & cargo test -p rs-gui --locked --test release_sync --test ui_html
     if ($LASTEXITCODE -ne 0) {
       Write-Host ("[failed] release gates exit {0}: fix the anchors / CHANGELOG before packaging" -f $LASTEXITCODE) -ForegroundColor Red
       exit 1
@@ -169,6 +208,15 @@ if ($Final) {
     Pop-Location
   }
 }
+
+if ($TestReleaseGates) {
+  Write-Host '[test] release gates passed; build/copy/cleanup were not run'
+  exit 0
+}
+
+# -- 1. cargo build -----------------------------------------------------------
+$cargo = Get-Command cargo -ErrorAction SilentlyContinue
+if (-not $cargo) { Write-Host "[failed] cargo not on PATH" -ForegroundColor Red; exit 1 }
 
 $cargoArgList = @('build', '--release', '--bin', 'rs-gui') + $CargoArgs
 Write-Host ("[1/5] cargo {0}" -f ($cargoArgList -join ' '))

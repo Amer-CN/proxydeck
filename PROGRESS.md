@@ -1,5 +1,8 @@
 # ProxyDeck 降低接手成本执行进度
 
+> **历史进度快照**：记录截至 `2026-11-26` commit `bda9c42475d62c90ff723db00ea56c88b28dea2e`，基线
+> `0daefd9d5cc218321a4ee7d36d1b6d9148221bd3`。任务状态和测试数是当时的记录，不代表当前 HEAD 的验证结果。
+
 ## 开工回执
 - 目标：按 T0–T14 串行交付，先组合测试确认缺陷，再收拢状态所有者与调用链。
 - 顺序：T0 基线 → T1–T6 平台/账号 → T7–T9 UI/宿主 → T10–T12 生命周期/流/兼容 → T13–T14 工具与验收。
@@ -24,6 +27,7 @@
 | T10 | complete | A11 5/5；团结全 crate 246 passed / 2 ignored；流守卫所有权突变 1 红后恢复 |
 | T11 | complete | A12 5/5；rs-proxy 全 crate 106 passed；缓冲回退突变 1 红后恢复 |
 | T12 | complete | 六实现转义对照全绿（修团结 \b/\f 分歧）；Qoder 运行时合成夹具 2/2；受影响 6 包与团结全绿 |
+| T13 | complete | UI 同步/合同工具落地；`verify-cognitive-contracts.ps1` 19/19，`sync-ui.tests.ps1` 4/4 |
 | T14 | complete | 全工作区 1028 passed / 1 既有失败 / 3 ignored；A01–A12 0 跳过；两轮只读复核无剩余 MUST-FIX；报告 `docs/cognitive-simplification-verification.md` |
 
 ## 基线与证据

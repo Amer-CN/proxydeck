@@ -1,5 +1,9 @@
 # rs-codebuddy 黄金基准
 
+> **历史 Go 来源说明**：以下 Go/`internal/` 采集流程是黄金基准的来源记录；当前检出不含 Go 实现，不能据此执行重采。
+> 当前 Rust 门禁：`cargo test -p rs-codebuddy --test golden_codebuddy --test p5b_golden --test p5c_golden -- --nocapture`。
+> 黄金数据、归一化规则、时钟纪律和显式跳过语义均原样保留。
+
 本目录只放**入库**的黄金基准。当前一档：
 
 | 文件 | 体积 | 内容 |
@@ -20,7 +24,7 @@
 测试的加载顺序是**先本目录、缺则回落 `.work/rust-rewrite/`**（见 `tests/common/mod.rs::golden_path`）；
 本目录被删时 `http_contract::golden_files_exist` 会判红，不会静默少覆盖。
 
-## 这份基准是怎么采的
+## 历史 Go 采集过程（仅 provenance；当前实现已移除）
 
 **三个一次性采集器**（同包 `_test.go`，跑完立即删除）放到 `internal/codebuddy/`：
 
