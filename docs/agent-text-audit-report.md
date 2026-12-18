@@ -258,3 +258,60 @@
 ## 结论
 
 机械可判定的部分已有测试/构建门禁与实测 RED→GREEN 证据，根上下文从 41,004 B 减到 1,858 B；主要事实依据已转到代码、测试和明确标注的历史档案。剩余的安全/用户裁决仍是判断，旧上游/事故记录仍是历史证据，未用 A/B/C 评分删除。**这不是对所有文档每条事实的全量代码校验，也不是对真实 system prompt / 原始对话日志的审计。**
+
+## 补充审计：模块指南与已读本地便笺
+
+本节是对上文覆盖边界的后续补充，不改写前文首次清点时的历史状态。模块 README 的审查深度按可追溯证据标记；“抽样”表示核对了指定段落、主张及相关源码/测试，不表示整篇逐行核验。现有审计记录没有证明任何一份模块 README 完成全篇逐行复核，因此下表均不宣称 full line review。四类标签沿用上文定义：重复实现事实、机械可强制规则、不可约协议或安全判断、日期化历史或用户参考。
+
+### 12 份 tracked 模块 README
+
+| 文件 | 审查深度 | 分类、证据与处理状态 |
+|---|---|---|
+| `rs-bai/README.md` | 抽样 | **重复实现事实：** 多数 Go parity 表和命令复述实现。**机械可强制：** `p1_golden`、`golden_adapt`、`http_contract` 是实际验证入口。**协议/安全判断：** 保留原始 JSON 与 DPAPI 行为差异。README 自身说明 scanner grammar 样本有限、4 MB 内存流式处理有差异且未发现内存回归；这属于限制说明，不应扩成普遍保证。 |
+| `rs-codearts/README.md` | 抽样 | **重复实现事实：** 原第 31–33 行的旧 TM 30 秒切换、87–88 行的旧会话 ID 派生说法，与当前 `identity()` 稳定派生及同账号 2/4/6/8/10 秒重试冲突。**机械可强制：** ID 轮换、聊天恢复和 ops 有测试；queue/promote/TM 未检出测试，覆盖缺口仍在。**协议判断 / 日期历史：** 会话身份语义应对照源码；模型与 quota 日期留作历史观察。Task 6b 已更正文档中已证实的当前冲突。 |
+| `rs-comate/README.md` | 抽样 | **重复实现事实：** 原第 111 行旧插件回退版本与当前源码中的 4.13.4 回退和检测到 IDE 扩展的行为冲突。**机械可强制：** Cloud contracts、fake cloud 和 Zulu goldens 覆盖主要合同。**日期历史：** 15 条日志中 11 条是历史记录。Task 6b 已更正已证实的回退说明；历史记录仍应按日期阅读。 |
+| `rs-qoder/README.md` | 抽样 | **重复实现事实：** 开头“独立测试端口/不在 GUI”与当前 GUI 注册端口 8785/8791 及 dispatch 冲突。**机械可强制：** 注册和分发可从代码及对应合同检查。**不可约判断：** test/worker/security 与权限绕过内容涉及安全取舍，不宜变成通用 lint。**日期历史：** 模型和地区信息会过时。Task 6b 已标明当前 GUI 注册和分发状态。 |
+| `rs-opencode/README.md` | 抽样 | **重复实现事实：** GUI 注册端口 8784 是生产集成端口；文档的本地测试示例现改用隔离端口 18784。README 的默认接管说法与源码行为冲突，且遗漏 `autoInstall` 显式关闭时覆盖默认值的细节。**机械可强制：** Task 6b 更正端口示例、默认行为说明和源码注释；测试仍只覆盖明确的契约，不代表整篇已审。**用户参考：** 保留安装和使用说明。 |
+| `rs-codebuddy/README.md` | 抽样 | **重复实现事实：** 原文关于 `--desensitize` 阻止启动、`/v1/stats` 返回 501 的说法与当前实现及 HTTP contract 冲突；测试总数也已过时。**机械可强制：** 应列出 `model_routing_contract` 与 `stream_head_contract`；p5c wiring 实际测试属性数为 8，非文档所称 7。Task 6b 已校正这些已确认陈述。**日期历史 / 协议判断：** upstream 记录仍是历史；既有协议决策保留其证据。未见 11140 端口端到端 swap/wave 覆盖，此项是未实施的覆盖观察，不作为已修复事项。 |
+| `rs-tuanjie/README.md` | 抽样 | **不可约协议/安全判断：** 签名、KDF、会话、UA、请求字节是安全保护面，golden_p8a、Go outbound wire 及 headers/session 测试是证据入口，不应删减或压平成泛化说明。**重复实现事实：** 旧 Zulu/media/OpenCode/provider 内容有被当前 Rust 实现取代的部分。**日期历史：** README 对 live 传输和 rustls 的旧叙述互相矛盾；旧 Go 重采脚本仍属历史且可能有风险。Task 6b 没有修改此 README。 |
+| `rs-vibex/README.md` | 抽样 | **重复实现事实：** C1–C82 大量重复 wire contract；`golden_vibex` replay 与 `http_contract` 覆盖 REST/WS 的部分行为。**协议判断：** frame mask、ping/pong、close、continuation 语义须精确保留。**机械可强制：** control-frame 和 max-payload 专项测试可能缺失；这是待确认覆盖点，不是已完成修复。Task 6b 没有修改此 README。 |
+| `rs-gui/README.md` | 抽样 | **重复实现事实 / 机械可强制：** README 的 workspace 数 8 应为 10；P7c bridge 数 33 应为 34（26+5+3，含新增 `ccTuiProbe`），`shell_contract` 断言 34。Task 6b 已更正当前计数，并保留 P7c/P7d 阶段历史计数；原根 Cargo 注释 9 个成员也已改为 10。**日期历史：** 旧 P7d 命令路径在此树不存在。**不可约判断：** 视觉、焦点和拖拽行为仍需人工观察，不能由文本检查器替代。 |
+| `rs-proxy/README.md` | 抽样 | **重复实现事实：** 开篇“不集成 GUI”与 `rs-gui` 依赖及 `dispatch.rs -headless` 冲突；C1–C48 多为实现复述。**机械可强制：** golden、`http_contract` 与 `live_stream_contract` 覆盖部分行为；README 先前漏列 live stream contract。Task 6b 已标明 GUI headless 分发和假上游流式契约。**协议/安全判断：** 生产流式与测试行为、TLS 和真实上游差异仍须按证据判断。 |
+| `plugins/codebuddy2api/README.md` | 抽样 | **用户参考：** 是公开插件手册，不是根级指令。**重复实现事实 / 机械可强制：** 静态模型列表可能落后于动态探测与 fallback；Task 6b 更新模型及文件清单，并新增模块文档合同检查。Dockerfile 曾漏复制 converter 导入的 `responses_projection.py`；Task 6b 已补 COPY 并以静态合同测试防回归。**安全判断：** `--log` 会记录完整请求/响应正文，文档应提示本地敏感数据风险；适配器行为未改。 |
+| `plugins/tuanjie2api/README.md` | 抽样 | **用户参考 / 重复实现事实：** `CODELY_AUTH_DIR` 未实现；凭据 JSON、UA 和签名说明曾与当前读取字段、UA 及动态签名实现不符；批处理路径为机器本地路径。Task 6b 已按当前源码更正文档，且没有改认证或端点行为。**不可约安全判断：** health 响应会暴露截断后的配置 key 提示，默认只绑定 loopback；这是安全审查发现，endpoint 行为未改。**日期历史：** 模型可用性只代表当时的上游观察。 |
+
+Task 6b 的实际落地范围以提交 `ad61778b91198b0b52b51ca3bc41f9ec8870e570` 的文件清单和 Task 6b 报告为准：修改了上表中 `rs-codearts`、`rs-codebuddy`、`rs-comate`、`rs-gui`、`rs-opencode`、`rs-proxy`、`rs-qoder` 及两个插件 README；同时更新根 Cargo 注释、OpenCode 源注释、CodeBuddy Docker COPY、模块文档合同测试与 workflow。它没有修改 `rs-bai`、`rs-tuanjie`、`rs-vibex` 的 README。未实施的测试缺口和历史冲突仍是待处理观察，不按已修复报告。Task 6b 报告记录其模块合同测试 10/10 通过；本补充不重跑测试。
+
+### 23 份 `.work` Markdown、`CODELY.md` 与用户记忆
+
+以下是原始 main checkout 中本轮抽查的 25 个 ignored 文件：23 份 `.work/` 顶层 Markdown 共 595,016 B，另含 `CODELY.md` 和用户记忆；均保持 ignored 状态。除大型 rewrite 文件明确标记的未读区间外，正文已读，仅用于便笺分类、时间风险和重复关系审计；这不等于逐条复核技术陈述。命令型文件按本地执行、计划或证据上下文看待，不因存在或被读过就提升为现行项目指令。
+
+| 原始主路径 | 工作树 B | Git 状态 | 正文审阅 | 时间风险与重叠 |
+|---|---:|---|---|---|
+| `.work/codebuddy-cli-spike.md` | 12,022 | ignored | 已读，作分类审阅 | 高：spike 假设容易随实现变化；与 CodeBuddy 源码、模块说明及相关任务记录重叠。 |
+| `.work/current-task-mcp-bridge.md` | 5,953 | ignored | 已读，作分类审阅 | 高：当前任务快照易过期；与通用 current-task 及 bridge 实现/任务材料重叠。 |
+| `.work/current-task.md` | 5,349 | ignored | 已读，作分类审阅 | 高：当前状态和下一步易过期；与按模块拆分的任务说明、结果记录重叠。 |
+| `.work/refproxy-landscape-2026-10-20.md` | 12,712 | ignored | 已读，作分类审阅 | 高：日期化外部生态观察会过时；与 reference/vendor 材料及平台说明重叠。 |
+| `.work/release-notes-v4.9.1.md` | 110 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.2.md` | 111 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.3.md` | 116 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.4.md` | 113 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.5.md` | 126 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.6.md` | 99 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-notes-v4.9.7.md` | 116 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-v4.6.0.md` | 434 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/release-v4.6.1.md` | 237 | ignored | 已读，作分类审阅 | 低（仅作固定历史）；与 `CHANGELOG.md` 高度重叠，若被当作现况则风险高。 |
+| `.work/task-codearts.md` | 7,044 | ignored | 已读，作分类审阅 | 高：任务陈述会随 CodeArts 实现变化；与模块 README、源码和对应结果记录重叠。 |
+| `.work/task-endpoints-result.md` | 14,053 | ignored | 已读，作分类审阅 | 高：结果中的接口事实需按当前源码复核；与 endpoints 任务及 review 重叠。 |
+| `.work/task-endpoints-review.md` | 20,778 | ignored | 已读，作分类审阅 | 中高：审阅结论可能被后续代码改变；与任务原文、结果报告重叠。 |
+| `.work/task-endpoints.md` | 3,884 | ignored | 已读，作分类审阅 | 高：任务要求和接口假设易过期；与结果和 review 重叠。 |
+| `.work/task-opencode-next.md` | 5,045 | ignored | 已读，作分类审阅 | 高：下一步计划与默认行为可能随实现变化；与 OpenCode README、源码和安装记录重叠。 |
+| `.work/task-opencode-ui-install.md` | 3,959 | ignored | 已读，作分类审阅 | 高：安装细节和本机环境路径易过期；与 OpenCode 用户指南及 next 任务重叠。 |
+| `.work/task-qoder-live-models.md` | 3,410 | ignored | 已读，作分类审阅 | 很高：上游模型可用性变化快；与 Qoder README、模型/上游历史说明重叠。 |
+| `.work/task-qoder-perm.md` | 2,556 | ignored | 已读，作分类审阅 | 高：权限与安全设置需结合当前实现和人工判断；与 Qoder README、worker/security 说明重叠。 |
+| `.work/task-rust-rewrite.md` | 493,733 | 部分：5,841 行、130 个标题；正文 3020–5739 未读 | ignored | 未读区间及总体覆盖不完整；材料与多个模块任务、历史记录和当前实现可能重叠，不能据此判断全文时效或保留价值。 |
+| `.work/tls-fingerprint-2026-10-25.md` | 3,056 | ignored | 已读，作分类审阅 | 高：日期化 TLS/指纹观察可能因客户端或上游变化失效；与 model-intel、协议实现和测试证据重叠。 |
+| `CODELY.md` | 10,620 | ignored | 已读，作分类审阅 | 中高：本地说明中的流程/命令可能过期；与根项目规则及任务/执行记录重叠，不能仅因文件存在视为默认项目指令。 |
+| `.workbuddy-ai/memory/2026-09-14.md` | 1,070 | ignored | 已读，作分类审阅 | 高：日期化用户记忆可能不再适用；与本地任务上下文及项目规则可能重叠，不视为默认仓库指令。 |
+
+上述审阅不包含实际敏感值、账号标识、token、秘密或样本字面量。忽略状态、体积大、日期旧或与其他文档重叠均不构成删除授权；本补充不建议删除或清理任何一份文件。大型 rewrite 文件因未读范围明确，不能作全篇内容判断。
