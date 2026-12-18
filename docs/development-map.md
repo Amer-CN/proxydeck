@@ -124,10 +124,10 @@ cargo test -p rs-gui --test release_sync
 
 ## 5. 保护区与发布纪律
 
-- 团结凭证链（种子/签名/会话/UA/换 key 端点/请求字节顺序）：见 `CLAUDE.md` 红线。
+- 团结凭证链（种子/签名/会话/UA/换 key 端点/请求字节顺序）属于安全保护面：规则见根文件[当前保护边界](../CLAUDE.md#L15)，实证入口见 [golden_p8a.rs](../rs-tuanjie/tests/golden_p8a.rs) 与 [Golden README](../rs-tuanjie/tests/golden/README.md)。
 - bridge：`cc` 函数名、位置参数、JSON 字符串返回与字节形态是合同（`rs-gui/tests/bridge_contract.rs`）。
 - 冻结黄金：`**/tests/golden/**` 不改；UI 副本与哈希由 `ui_html`/`build.rs` 双重门禁。
 - 版本：多处锚点必须同源（`release_sync`）；**历史 CHANGELOG/CHANGELOG_DATA 条目不回改**；
-  发版只由用户统一执行，见 `CLAUDE.md`「攒版发布」。
+  发版只由用户统一执行，见根文件[发布授权规则](../CLAUDE.md#L9)。
 - 运行中的服务：停止/换装前必须先告知用户并等确认；测试用 `--port 18788` 等测试端口。
 ```

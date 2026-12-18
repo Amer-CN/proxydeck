@@ -32,7 +32,7 @@
 | [README.md](<F:/AIXM/proxydeck/README.md>) | 5,297 | tracked-clean | 用户面向产品/操作说明；保留。只涉及 release_sync 版本徽章锚点的机械检查，不做逐句审计。 |
 | [docs/bai-model-matrix-design.md](<F:/AIXM/proxydeck/docs/bai-model-matrix-design.md>) | 11,238 | tracked-clean | 设计/实现决策。缩为完成态 ADR，保留用户取舍与缓存/轮询理由，去除失效 Go 命令。 |
 | [docs/cognitive-simplification-verification.md](<F:/AIXM/proxydeck/docs/cognitive-simplification-verification.md>) | 7,317 | tracked-clean | 2026-11-26 历史验证报告；标明快照基线与测试不代表当前 HEAD。未复跑其全量旧矩阵。 |
-| [docs/development-map.md](<F:/AIXM/proxydeck/docs/development-map.md>) | 8,009 | tracked-clean | 当前架构/入口图；保留，端口和 Comate 默认路径按 Rust 实现校正。两处指向已删 CLAUDE 标题的残留引用作为 deferred minor 记录，未在本任务改写。 |
+| [docs/development-map.md](<F:/AIXM/proxydeck/docs/development-map.md>) | 8,009 | tracked-clean | 当前架构/入口图；保留，端口和 Comate 默认路径按 Rust 实现校正。两处指向已删 CLAUDE 标题的残留引用已由 Task 6c 修正为当前保护边界、Golden 证据与发布授权规则链接。 |
 | [docs/fidelity-audit.md](<F:/AIXM/proxydeck/docs/fidelity-audit.md>) | 9,157 | tracked-clean | 审计/历史说明，不作为根指令；全文未逐句核验，保留。 |
 | [docs/model-intel.md](<F:/AIXM/proxydeck/docs/model-intel.md>) | 33,951 | tracked-clean | 混合来源：保留日期化的上游实测/事故证据；更新 B.AI 与 Comate 的当前 Rust 事实及历史标签。未复验所有旧上游测量。 |
 | [docs/retro-2026-11-24.md](<F:/AIXM/proxydeck/docs/retro-2026-11-24.md>) | 10,787 | tracked-clean | 冻结于指定旧提交的历史复盘；新增重现截止点说明，不将旧数字当现况。 |
@@ -161,7 +161,7 @@
 | 同上 58–75 | 请求链/响应提交点是实现事实；凭证链约束是不可约安全边界。 | 代码路径/Golden/bridge 测试为证据入口；保留保护判断，不声称本次重新跑过所有平台合同。 |
 | 同上 77–95 | 状态持久化和文件 owner 是代码事实；写凭据纪律是安全判断。 | 保留架构地图；本次没有针对所有列重新跑状态/持久化测试。 |
 | 同上 97–123 | 测试命令可由 gate 调用；假数据/回环/不碰生产是授权安全边界。 | 仅本报告列出的局部测试有新运行证据；全 workspace 与 cognitive contract 全矩阵未跑。 |
-| 同上 125–129 | 版本/Golden/UI 合同是机械性，停服/发布授权不可约。 | 剩余 release anchor 与 UI 合同运行通过；当前正文尚有两处失效根文档标题引用（原文“红线”/“攒版发布”，现行映射附近约行 74、131），记录为 Task 6 deferred minor，未超范围修改。 |
+| 同上 125–129 | 版本/Golden/UI 合同是机械性，停服/发布授权不可约。 | 剩余 release anchor 与 UI 合同运行通过；原有两处指向已删根文档标题的引用（“红线”/“攒版发布”）已在 Task 6c 修正，分别指向当前根规则与团结 Golden 证据、发布授权规则。 |
 | [docs/model-intel.md](<F:/AIXM/proxydeck/docs/model-intel.md#L20-L125>) 20–125 | 团结模型可用性、费率、风控、客户端轨道等日期化实测/事故，是历史证据；安全结论须结合实现及新上游样本。 | 原样证据保留且根规则改用短链接；逐条复验模型目录/账号/费率未做，不能作当前上游承诺。 |
 | 同上 126–233 | WorkBuddy 章节混合历史观察与实现路径说明；部分错误分流/UA/模型列表内容可能随上游变化。 | 本报告未逐项比对当前 Rust 实现，也未重新访问上游；新增历史说明降低误读风险，不等于逐句核准。 |
 | 同上 234–246 | B.AI 当前实现路径是当前事实；其后实测/模型目录/WAF数字为日期化历史。 | Task 6 按 `rs-bai/src/lib.rs`、`matrix.rs` 与 ADR 校正当前实施路径，并标记历史；不重新运行上游实测。 |
@@ -222,7 +222,7 @@
 - 没有运行 `build-rs.ps1 -Final`、全 `cargo test --workspace` 或完整 `tools/verify-cognitive-contracts.ps1`；没有访问服务/凭据/真实上游。后者会运行更广 Cargo 矩阵并写入受保护 `.work`，Task 6a 选择单独执行局部门禁组：clean-tree 16/16、fake build gate、changelog 21/21、当前 CLI 匹配 v4.11.0。
 - A/B/C 九轮均未运行；没有任何评分、候选者排名或中位数，不得补造。
 - Task 5 Rust 目标测试存在已记录的编译 warning：`aes_gcm::Nonce::from_slice` deprecated、`RuntimeState::generation` unused。`rustfmt --check` 对两份测试文件报告 unchanged 既存风格差异；未全文件格式化以避免无关改动。
-- Task 6 文档报告中的 source事实复核与 20/20 链接存在性，不等于全仓编译/全模块验证。开发地图留有两个对现行 CLAUDE 已删除标题的旧链接，作为 deferred minor；本任务只在报告中记录。
+- Task 6 文档报告中的 source事实复核与 20/20 链接存在性，不等于全仓编译/全模块验证。开发地图原有两个对现行 CLAUDE 已删除标题的旧引用已由 Task 6c 修正为有效的保护边界、Golden 证据和发布授权链接。
 
 ## A/B/C 评分卡：未运行
 
