@@ -7,7 +7,7 @@
 
 ## 摘要与边界
 
-- 原始 `main` 的 33 个 tracked Markdown 文件，按主 checkout 当前工作树原始字节计为 **682,330 B**。根目录 [CLAUDE.md](<F:/AIXM/proxydeck/CLAUDE.md>) 为 **41,004 B**；隔离实施树的精简版本 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md>) 为 **1,858 B**，减少 **95.47%**。两者都以 Windows 工作树字节计；工作树 CRLF 字节数不等同于 Git blob 的 LF 字节数。本表未将 Git blob 字节误记为工作树字节。
+- 原始 `main` 的 33 个 tracked Markdown 文件，按主 checkout 当前工作树原始字节计为 **682,330 B**。根目录 [CLAUDE.md](<F:/AIXM/proxydeck/CLAUDE.md>) 为 **41,004 B**；Task 6 精简中间版本的隔离树 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md>) 为 **1,858 B**（减少95.47%）。Final review 后为恢复简明版本段位/攒版判断规则，最终根文件为 **2,457 B**（较原始减少94.01%，仍低于4,096 B预算）。均按Windows工作树字节计，非Git blob LF大小。
 - 规定的原始清单分母为 **68 个 Markdown = 33 tracked + 35 ignored 本地 Markdown**；35 个 ignored 文件实测总计 **761,355 B**。现存 `simplify-project-handoff` 另有 **36** 个 Markdown 副本，单独列数、完全排除在主清单和大小合计之外；本次 `agent-text-audit` 工作树也不计入原始清单。
 - 主 checkout 另有本次审计创建但未进入基线提交的两个 untracked 计划/规格 `.md` 副本，以及一份在本次会话开始前已存在的用户 `.txt` prompt。三者不属于上述 68 文件分母，单列状态；prompt正文未读且原样保留，agent创建的计划/spec正文已读并在隔离 worktree迭代，原 checkout副本在Task0复制后未改动。68 是规定的 tracked+ignored 基线，并非包含这两个新增 Markdown 后的物理 Markdown 总数。
 - 受审的是“文件存在”“默认加载”与“某次显式打开”三种不同事实。设计认为根 `CLAUDE.md` 是项目默认上下文；但 runner 没有逐子代理 system prompt / 文件打开日志可供核验。磁盘存在某 Markdown 不代表它被注入，清单也不代表模型读过它。
@@ -135,13 +135,15 @@
 | 1–18 | 重复代码事实 + 历史 | 项目概览、Rust/Go 迁移和产品形态是来源代码/历史；不需要整段默认注入，当前入口转至 `docs/development-map.md`。 |
 | 20–38 | 重复代码/类型事实 | crate、路由、组件与端口来自 `rs-gui/src/plugins.rs`、`rs-proxy/src/lib.rs` 等；保留入口图，避免在根复制快照。Task 6 更新端口/传输事实。 |
 | 39–66 | 机械规则 + 重复代码事实 | UI/版本锚点和日志副本已由 `rs-gui/tests/ui_html.rs` / `release_sync.rs` 及 changelog checker 覆盖；CLAUDE 当前版本标题锚已移除，其余锚点缺失/不等仍失败。 |
-| 67–86 | 不可约判断 + 历史用户裁决 | SemVer 段位依产品用户影响判断，旧事故为历史依据；checker 不判断产品影响。此长段从根默认上下文移除，不宣称这些判断被自动化证明或被 A/B/C 评分淘汰。 |
+| 67–86 | 不可约判断 + 历史用户裁决 | SemVer 段位依产品用户影响判断，旧事故为历史依据；checker 仅校验格式、不裁决产品影响。原长表格移出后，精简版段位/集中发布规则于最终复核恢复在当前根文件，不因 A/B/C 评分删除（实验未运行）。 |
 | 88–105 | 不可约授权/发布判断 + 历史用户证据 | 用户掌控发布时机的边界精简保留在当前 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md#L9>)；具体发布步骤/案例不重复注入。 |
 | 107–116 | 机械可强制 | 最新 CHANGELOG 区块的顶层项目、40 Unicode code point、1–5 项、合法分类/每节 0–3 项，进入 `tools/check-changelog.cjs` 与测试；历史块有意不重验。 |
 | 117–130 | 不可约安全/授权判断 + 实现重复 | 停/重启/换装/需生产实测前先说明并取得用户确认，压缩保留在当前 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md#L8>)；具体端口操作和换装命令从根指令移除。 |
 | 131–166 | 重复实现事实 + 历史实测 | 平台模型/错误/可用性和请求路线已外移至 [docs/model-intel.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/docs/model-intel.md>)。仅 Task 6 指定的现况 (B.AI/Comate) 以当前 Rust 源码复核；日期化测量保留为历史，不作为实时上游保证。 |
 | 168–218 | 混合：重复实现、旧 Go 事故、历史证据、少量可强制规则 | WebView/HTTP/端口/缓存细节以代码和测试为准；旧 Go-only 事故不作现役指令。PowerShell 编码的一般约束交给 scanner；个别事故叙述留在历史文档/提交，不全部搬运。 |
-| 219–279 | 机械版本门禁 + 并发/发布判断 + 历史 | 部分版本锚点原为手抄清单，现由 release_sync/UI 合同强制；`CLAUDE.md` 锚已删除。脏树打包规则由 clean-tree gate 强制；串行发布/用户授权的剩余判断保留简短边界。其余事故仅作历史。 |
+| 67–115 | 不可约版本段位/攒版发布裁决与授权边界 + 事故历史 | 段位按用户影响评估、集中发版、用户统一掌控发布时机；不能由代码规则决定，应在压缩后的 CLAUDE.md 保留精简原则。 |
+| 117–129 | 不可约服务/运行操作授权 + CORS实现事实 | 生产服务停止/换装/真实流量验证前必须用户确认；保留短边界而删除本机运维事故及具体命令。 |
+| 269–279 | 机械版本门禁 + 发布/并发判断 + 历史 | 版本锚由 release_sync/UI合同强制；脏树打包由 clean-tree gate强制；串行发布/用户授权保留。事故仅作历史。 |
 | 280–289 | 不可约证据纪律 + 历史案例 | 上游形态变更须先保留脱敏样本并补同族断言的规则保留在当前 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md#L14>)；这不由现有 gate 完全自动证明，仍需评审。 |
 | 290–304 | 机械规则 + 判断 + 过期动态事实 | scanner 验证根 byte budget、tracked PS1 集非空和编码；clean-tree 验证打包树状态。所有 `SKIP` / 真实缺陷先红的更广主张并未全部变成门禁；status-facts 负责查询动态状态。未把这一整段包装成“已自动化”。 |
 | 305–402 | 历史/一次性用户证据 + 重复代码事实 + 易变运行态 | 当前版本、账号、服务/PID、目录、性能及遗留项的快照不再进入根默认上下文；运行态应查询 `tools/status-facts.ps1`，历史产品事实仍可在 CHANGELOG/对应历史说明按需查。没有把每一条旧状态重新验证为当前事实。 |
@@ -189,20 +191,19 @@
 移出**默认根文件**（不代表从仓库删除）：
 
 - 原行 1–66 的产品百科、crate/端口/功能拓扑、十二个版本同步位置和逐字节操作清单；改为指向开发入口与 UI/release contracts。根提示移出“CLAUDE 当前状态”版本锚，因为测试以机器事实为准。
-- 原行 67–86 的 SemVer 影响等级表和逐版事故；它是用户判断/历史，不是此 CHANGELOG 任务可裁决的量，未作为评分优化删除。
+- 原行 67–86 的长篇 SemVer 影响等级表和逐版事故；checker 不裁决产品影响。Final review 后恢复了压缩版段位判断和集中发布规则（见当前根文件），长表与事故叙述仍不默认注入。该判断既未被机械门禁替代，也未因A/B/C评分删除（实验未运行）。
 - 原行 107–116 的 changelog 写法具体约束转为 checker；原行 131–166 的平台细节转由模型档案按需读取。
 - 原行 168–304 的大量旧事故、代码陷阱、端口/进程/CLI 微操。稳定机制能检查的部分进测试；旧 Go/一次性事件不再默认灌入。`SKIP` 纪律和真实上游证据评审并未全部机械化。
 - 原行 305–402 的动态版本、运行进程、账号池与服务事实不再常驻；请按需运行状态脚本或读明确标注的历史文档。未把旧快照声明为当前事实。
 - 原行 403–435 的常用命令大全、生产端口启动示例和推送例子；常用安全验证入口留在架构地图/工具中，危险动作样例不属于默认许可。
 - 原行 437–485 的完整凭证/签名参数和一次性实测细节；具体敏感字面量不复制到报告。根文件保留禁止未经授权触碰的保护面，并链接到代码/Golden 证据。
 
-保留在现行 1,858 B 根文件的核心边界：
+Final review 后根文件恢复了简明的人类判断规则。当前已跟踪的版本是 v4.11.0；当前隔离工作树根文件大小按 Windows 字节计为2,457 B（在预算内），以当前文件而非 Task 6 中间版实测。以下为根文件的相关现行原文摘录：
 
-- 不读写/打印/提交真实凭据和个人数据；不操作生产服务，任何停服/重启/换装/生产验证须先说明并获用户明确确认。
-- 不自行发版、改版本/发布日志、打 tag、发 Release、打包换装、push 或 merge。
-- 测试仅使用合成账号、临时目录、假上游和随机回环端口，不连真实上游/真实凭据/生产端口。
-- 改上游错误码、工具帧、模型目录或流式收尾前，保留脱敏原始样本、补同族回归断言；敏感 Tuanjie 请求安全面以当前证据入口为准。
-- 用 `docs/development-map.md` 作当前架构入口，用 `docs/model-intel.md` 作平台历史/协议证据入口；代码、配置、测试优先于旧文档。
+```markdown
+- 不自行升版或发布；普通任务只开发、验证和提交获准的改动，发版由用户统一安排，积累改动集中发版而非一项一版。推送、合并、改发布日志、打 tag、Release、打包换装均须用户明确要求。
+- 版本段位按本版用户影响判断：修复/文案且不改交互=修订；新功能/界面变化=次版本；整体形态变化或一次含≥3项次版本级功能=主版本。发版前按本版最高档重估；一次只升一段、低位归零、不连跳或同号重发。
+```
 
 物理上文件仍在库中，不意味着自动注入；从根指令移出不等于该内容不再有用户/历史/协议证据价值。
 
@@ -210,8 +211,8 @@
 
 | 规则 | 现行机制 / 证据 | 实际 RED→GREEN 或结果 |
 |---|---|---|
-| CHANGELOG 最新版本块与 `APP_VERSION` 一致、项目数/长度/分类/LF-CRLF | `tools/check-changelog.cjs` + `tools/tests/check-changelog.test.cjs`，并接进 `build-rs.ps1 -Final`；历史条目不重验。 | Task 3：缺失实现时 `node --test tools/tests/check-changelog.test.cjs` 先因模块不存在失败；test-only fallback 下 12 项中 11 项预期失败。实现后 12/12；随后新增 `$Final` scope/Cargo 顺序 mutation，调整前 1 项失败，修复后 13/13。Task 5 收尾扩到 21/21。`node tools/check-changelog.cjs --root .` 通过，当前最新块匹配 v4.11.0 且文件 SHA 未变。 |
-| 根规则体积 ≤4,096 B、tracked PowerShell 编码 | `tools/verify-agent-text.cjs` + `tools/tests/verify-agent-text.test.cjs`；无 BOM 的 PS1 必须 ASCII，有 BOM 的须有效 UTF-8，扫描集不得为空。 | Task 4 verifier 缺失时 7 个 fixture 全红；实现后 7/7。真实根在 Task 5/6 初始因 CLAUDE 41,004 B 红；根精简后再被两份 PS1 编码债务挡住；Task 6a 仅添加 BOM 后 `node tools/verify-agent-text.cjs --root .` 绿：CLAUDE 1858/4096、tracked PS1=10。两份 PS1 decoded SHA 保持不变，Parser 均通过。 |
+| CHANGELOG 最新版本块与 `APP_VERSION` 一致、项目数/长度/分类/LF-CRLF | `tools/check-changelog.cjs` + `tools/tests/check-changelog.test.cjs`，并接进 `build-rs.ps1 -Final`；历史条目不重验。 | Task 3：缺失实现时 `node --test tools/tests/check-changelog.test.cjs` 先因模块不存在失败；test-only fallback 下 12 项中 11 项预期失败。实现后 12/12；随后新增 `$Final` scope/Cargo 顺序 mutation，调整前 1 项失败，修复后 13/13。Task 5/最终修复后覆盖18个行为情形，当前 suite 共23/23。`node tools/check-changelog.cjs --root .` 通过，当前最新块匹配 v4.11.0 且文件 SHA 未变。 |
+| 根规则体积 ≤4,096 B、tracked PowerShell 编码 | `tools/verify-agent-text.cjs` + `tools/tests/verify-agent-text.test.cjs`；无 BOM 的 PS1 必须 ASCII，有 BOM 的须有效 UTF-8，扫描集不得为空。 | Task 4 verifier 缺失时 7 个 fixture 全红；实现后 7/7。真实根在 Task 5/6 初始因 CLAUDE 41,004 B 红；根精简后再被两份 PS1 编码债务挡住；Task 6a 仅添加 BOM 后 `node tools/verify-agent-text.cjs --root .` 绿：CLAUDE 1858/4096、tracked PS1=10。Final review 为保留人类版本决策精简版后，CLAUDE 当前为2457/4096，最终根预算门禁通过。两份 PS1 decoded SHA 保持不变，Parser 均通过。 |
 | PowerShell 脚本编码转换不改源文本 | `tools/tests/sync-ui.tests.ps1` 等回归夹具；Task 4/6a 按 BOM 字节差验证。 | `pwsh -NoProfile -File tools/tests/sync-ui.tests.ps1` 4/4；两个 Task 6a 转换只加 EF BB BF，解码后 SHA 不变。 |
 | 打包前拒绝 dirty tree | `tools/check-clean-tree.ps1`；`build-rs.ps1 -Final` 最前置；临时 Git 仓库覆盖 staged/unstaged/delete/rename/untracked，ignored 排除；测试开关不打包。 | Task 4 缺实现时测试在 clean baseline 以 64 失败；实现后 16/16。Task 5 fake-marker fixture 证明 dirty tree 在 build/copy/cleanup 前拒绝、clean fixture 只到测试标记。Task 6a 再跑 16/16。 |
 | UI 副本、Git blob SHA/长度与 EOL 稳定性 | `.gitattributes` 对 `app/ui.html`、`rs-gui/ui.html` 设 `-text`；`rs-gui/src/uihtml.rs` 元数据；`rs-gui/tests/ui_html.rs` 检查当前工作树源文件、嵌入副本与哈希/长度常量。原始 Git blob 则在 disposable `core.autocrlf=true` clone 中独立核对，不由 Rust 集成测试调用 Git。 | Task 5 原始合同在 Windows CRLF checkout RED：工作树 bytes/hash 失配 Git blob；无属性的 autocrlf=true disposable clone 中 `ui_html` 4/5（副本字节相等断言失败）。固定 `-text` 且同步 raw Git blob 常量后重新 checkout，5/5，通过。目标 blob 值 SHA `0692c78a…`、长度 1,533,354；未改 HTML 内容。Task 5b 删除 Rust 测试的 HEAD/Git 子进程后，正常工作树与 disposable autocrlf=true clone 均 `ui_html` 4/4；Node 静态属性断言 21/21。Task 6/6a 后 `sync-ui.ps1 -Check` 通过。 |
@@ -255,9 +256,13 @@
 - 全程未删除/清理 `.work`、CODELY.md、用户记忆、vendor clone、两份 main untracked plan/spec、预存 prompt、既有 `simplify-project-handoff` worktree 或其他源文件；没有触及其内容。
 - 可能的**未来人工清理/归档复核项**（不是已核准删除项）：`.work` 中 23 份任务/发布历史、10 份 reference clone 文档、CODELY 本地说明和用户 memory。23份`.work` Markdown、CODELY和memory已作分类审读，但除行段/分类证据外未逐项技术复核；`task-rust-rewrite.md`还明确有3020–5739正文未读。10份vendor/reference只审路径、大小与Git状态，正文未读。不能据此判定任何文件可安全删除；需所有者审阅并授权。本文建议当前一律保留。
 
+## 根指令最终检查
+
+Final review 后，将非机械化版本段位/攒版发布规则作为用户决策恢复到 `CLAUDE.md`。当前隔离树根文件为 **2,457 UTF-8 bytes / 4,096**；release-sync锚只绑定 `APP_VERSION`、UI、version.rc、README、CHANGELOG，未重新绑定CLAUDE标题。
+
 ## 结论
 
-机械可判定的部分已有测试/构建门禁与实测 RED→GREEN 证据，根上下文从 41,004 B 减到 1,858 B；主要事实依据已转到代码、测试和明确标注的历史档案。剩余的安全/用户裁决仍是判断，旧上游/事故记录仍是历史证据，未用 A/B/C 评分删除。**这不是对所有文档每条事实的全量代码校验，也不是对真实 system prompt / 原始对话日志的审计。**
+机械可判定的部分已有测试/构建门禁与实测 RED→GREEN 证据，根上下文从 41,004 B 减到 2,457 B；保留的不可约用户裁决包括生产服务授权、发布节奏与版本段位判断，不能以可机械检查规则代替。主要事实依据已转到代码、测试和明确标注的历史档案；旧上游/事故记录仍是历史证据，未用 A/B/C 评分删除。**这不是对所有文档每条事实的全量代码校验，也不是对真实 system prompt / 原始对话日志的审计。**
 
 ## 补充审计：模块指南与已读本地便笺
 
