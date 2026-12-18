@@ -67,31 +67,31 @@
 
 | 原始主路径 | 工作树 B | Git 状态 | 分类 / 处置 |
 |---|---:|---|---|
-| [CODELY.md](<F:/AIXM/proxydeck/CODELY.md>) | 10,620 | ignored | 本地历史/参考说明；正文未审阅，保留，不当作默认项目规则。 |
-| [.workbuddy-ai/memory/2026-09-14.md](<F:/AIXM/proxydeck/.workbuddy-ai/memory/2026-09-14.md>) | 1,070 | ignored | 用户记忆；正文未审阅，保留，不纳入仓库默认上下文。 |
-| [.work/task-endpoints.md](<F:/AIXM/proxydeck/.work/task-endpoints.md>) | 3,884 | ignored | 本地任务提示/记录；未读正文，不能仅凭文件名判定为过期或删除。 |
-| [.work/task-endpoints-result.md](<F:/AIXM/proxydeck/.work/task-endpoints-result.md>) | 14,053 | ignored | 本地任务结果证据；未读正文，保留。 |
-| [.work/task-endpoints-review.md](<F:/AIXM/proxydeck/.work/task-endpoints-review.md>) | 20,778 | ignored | 本地审阅/任务证据；未读正文，保留。 |
-| [.work/task-rust-rewrite.md](<F:/AIXM/proxydeck/.work/task-rust-rewrite.md>) | 493,733 | ignored | 本地大型任务材料；未读正文，保留；不得因体积大就推断可删。 |
-| [.work/refproxy-landscape-2026-10-20.md](<F:/AIXM/proxydeck/.work/refproxy-landscape-2026-10-20.md>) | 12,712 | ignored | 日期化参考资料；未读正文，保留。 |
-| [.work/task-opencode-next.md](<F:/AIXM/proxydeck/.work/task-opencode-next.md>) | 5,045 | ignored | 本地任务提示/记录；未读正文，保留。 |
-| [.work/current-task.md](<F:/AIXM/proxydeck/.work/current-task.md>) | 5,349 | ignored | 本地任务上下文；未读正文，保留。 |
-| [.work/task-opencode-ui-install.md](<F:/AIXM/proxydeck/.work/task-opencode-ui-install.md>) | 3,959 | ignored | 本地任务提示/记录；未读正文，保留。 |
-| [.work/current-task-mcp-bridge.md](<F:/AIXM/proxydeck/.work/current-task-mcp-bridge.md>) | 5,953 | ignored | 本地任务上下文；未读正文，保留。 |
-| [.work/task-qoder-perm.md](<F:/AIXM/proxydeck/.work/task-qoder-perm.md>) | 2,556 | ignored | 本地任务提示/记录；未读正文，保留。 |
-| [.work/task-qoder-live-models.md](<F:/AIXM/proxydeck/.work/task-qoder-live-models.md>) | 3,410 | ignored | 本地任务提示/记录；未读正文，保留。 |
-| [.work/release-v4.6.0.md](<F:/AIXM/proxydeck/.work/release-v4.6.0.md>) | 434 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-v4.6.1.md](<F:/AIXM/proxydeck/.work/release-v4.6.1.md>) | 237 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/tls-fingerprint-2026-10-25.md](<F:/AIXM/proxydeck/.work/tls-fingerprint-2026-10-25.md>) | 3,056 | ignored | 日期化本地技术证据；未读正文，保留。 |
-| [.work/task-codearts.md](<F:/AIXM/proxydeck/.work/task-codearts.md>) | 7,044 | ignored | 本地任务提示/记录；未读正文，保留。 |
-| [.work/release-notes-v4.9.1.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.1.md>) | 110 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.2.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.2.md>) | 111 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.3.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.3.md>) | 116 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.4.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.4.md>) | 113 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.5.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.5.md>) | 126 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.6.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.6.md>) | 99 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/release-notes-v4.9.7.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.7.md>) | 116 | ignored | 本地发布历史；未读正文，保留。 |
-| [.work/codebuddy-cli-spike.md](<F:/AIXM/proxydeck/.work/codebuddy-cli-spike.md>) | 12,022 | ignored | 本地 spike/实验说明；未读正文，保留。 |
+| [CODELY.md](<F:/AIXM/proxydeck/CODELY.md>) | 10,620 | ignored | 本地历史/参考说明；正文已作分类审读但未逐项技术核验，保留，不当作默认项目规则。 |
+| [.workbuddy-ai/memory/2026-09-14.md](<F:/AIXM/proxydeck/.workbuddy-ai/memory/2026-09-14.md>) | 1,070 | ignored | 用户记忆；正文已作分类审读但未逐项技术核验，保留，不纳入仓库默认上下文。 |
+| [.work/task-endpoints.md](<F:/AIXM/proxydeck/.work/task-endpoints.md>) | 3,884 | ignored | 本地任务提示/历史记录；正文已读并作时态/重叠分类，未逐项验证技术细节，保留。 |
+| [.work/task-endpoints-result.md](<F:/AIXM/proxydeck/.work/task-endpoints-result.md>) | 14,053 | ignored | 本地任务结果证据；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-endpoints-review.md](<F:/AIXM/proxydeck/.work/task-endpoints-review.md>) | 20,778 | ignored | 本地审阅/任务证据；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-rust-rewrite.md](<F:/AIXM/proxydeck/.work/task-rust-rewrite.md>) | 493,733 | ignored | 本地大型任务材料；部分审阅，5,841行/130标题；3020–5739正文未读，保留且不得因体积大推断可删。 |
+| [.work/refproxy-landscape-2026-10-20.md](<F:/AIXM/proxydeck/.work/refproxy-landscape-2026-10-20.md>) | 12,712 | ignored | 日期化参考资料；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-opencode-next.md](<F:/AIXM/proxydeck/.work/task-opencode-next.md>) | 5,045 | ignored | 本地任务提示/记录；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/current-task.md](<F:/AIXM/proxydeck/.work/current-task.md>) | 5,349 | ignored | 本地任务上下文；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-opencode-ui-install.md](<F:/AIXM/proxydeck/.work/task-opencode-ui-install.md>) | 3,959 | ignored | 本地任务提示/记录；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/current-task-mcp-bridge.md](<F:/AIXM/proxydeck/.work/current-task-mcp-bridge.md>) | 5,953 | ignored | 本地任务上下文；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-qoder-perm.md](<F:/AIXM/proxydeck/.work/task-qoder-perm.md>) | 2,556 | ignored | 本地任务提示/记录；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-qoder-live-models.md](<F:/AIXM/proxydeck/.work/task-qoder-live-models.md>) | 3,410 | ignored | 本地任务提示/记录；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-v4.6.0.md](<F:/AIXM/proxydeck/.work/release-v4.6.0.md>) | 434 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-v4.6.1.md](<F:/AIXM/proxydeck/.work/release-v4.6.1.md>) | 237 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/tls-fingerprint-2026-10-25.md](<F:/AIXM/proxydeck/.work/tls-fingerprint-2026-10-25.md>) | 3,056 | ignored | 日期化本地技术证据；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/task-codearts.md](<F:/AIXM/proxydeck/.work/task-codearts.md>) | 7,044 | ignored | 本地任务提示/记录；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.1.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.1.md>) | 110 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.2.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.2.md>) | 111 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.3.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.3.md>) | 116 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.4.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.4.md>) | 113 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.5.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.5.md>) | 126 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.6.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.6.md>) | 99 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/release-notes-v4.9.7.md](<F:/AIXM/proxydeck/.work/release-notes-v4.9.7.md>) | 116 | ignored | 本地发布历史；已读正文作分类审阅（非逐项技术核验），保留。 |
+| [.work/codebuddy-cli-spike.md](<F:/AIXM/proxydeck/.work/codebuddy-cli-spike.md>) | 12,022 | ignored | 本地 spike/实验说明；已读正文作分类审阅（非逐项技术核验），保留。 |
 | [.work/refs/Comate2API/README.md](<F:/AIXM/proxydeck/.work/refs/Comate2API/README.md>) | 1,467 | ignored | vendor/reference clone snapshot；未读正文，不是 ProxyDeck 现役指令。 |
 | [.work/refs/Comate2API/app/LICENSE来源.md](<F:/AIXM/proxydeck/.work/refs/Comate2API/app/LICENSE来源.md>) | 582 | ignored | vendor provenance snapshot；未读正文，不是现役指令。 |
 | [.work/refs/magpie-comate-auth/README.md](<F:/AIXM/proxydeck/.work/refs/magpie-comate-auth/README.md>) | 23,544 | ignored | vendor/reference clone snapshot；未读正文，不是现役指令。 |
@@ -253,7 +253,7 @@
 
 - 没有基于不存在的 A/B/C 分数删文，也没有把“按需文档”误判为无用。历史资料、用户决策、协议样本和 Golden provenance 仍可能作为以后特定任务的证据；默认上下文精简不是证据销毁。
 - 全程未删除/清理 `.work`、CODELY.md、用户记忆、vendor clone、两份 main untracked plan/spec、预存 prompt、既有 `simplify-project-handoff` worktree 或其他源文件；没有触及其内容。
-- 可能的**未来人工清理/归档复核项**（不是已核准删除项）：`.work` 中 23 份任务/发布历史、10 份 reference clone 文档、CODELY 本地说明和用户 memory。因正文未审阅，不能判定可安全删除；需所有者审阅并授权。本文建议当前一律保留。
+- 可能的**未来人工清理/归档复核项**（不是已核准删除项）：`.work` 中 23 份任务/发布历史、10 份 reference clone 文档、CODELY 本地说明和用户 memory。23份`.work` Markdown、CODELY和memory已作分类审读，但除行段/分类证据外未逐项技术复核；`task-rust-rewrite.md`还明确有3020–5739正文未读。10份vendor/reference只审路径、大小与Git状态，正文未读。不能据此判定任何文件可安全删除；需所有者审阅并授权。本文建议当前一律保留。
 
 ## 结论
 
@@ -318,12 +318,12 @@ Task 6b 的实际落地范围以提交 `ad61778b91198b0b52b51ca3bc41f9ec8870e570
 
 ## 模块 README 行段覆盖矩阵（静态审读）
 
-下面对 12 份跟踪模块 README 提供行段级分类。`F`=源码/类型/合同重述；`E`=可由现有或建议的自动门禁检查；`P`=不可约协议、安全或用户取舍；`H`=日期化历史、实测或阶段状态；`U`=面向用户/运行说明。它表示已逐行阅读文档文字并将行段归类，**不表示每个技术值都逐一对照源码或重新运行**。源码冲突只在明确列出时称为已核实；历史上游结果仍是历史。
+下面对 12 份跟踪模块 README 提供行段级分类。`F`=源码/类型/合同重述；`E`=可由现有或建议的自动门禁检查；`P`=不可约协议、安全或用户取舍；`H`=日期化历史、实测或阶段状态；`U`=面向用户/运行说明。后续矩阵中使用的同义速记 `D/T/S/N` 分别表示 `F/E/P/无独立操作命题`。它表示已逐行阅读文档文字并将行段归类，**不表示每个技术值都逐一对照源码或重新运行**。源码冲突只在明确列出时称为已核实；历史上游结果仍是历史。
 
 | 文件 | 全文行段分类（覆盖到 EOF；行号为本次审阅工作树对应内容） | 已核实冲突 / 遗留覆盖口径 |
 |---|---|---|
 | `rs-bai/README.md`（1–199） | 1–10 F/H；12–25 U/F/E/P；27–49 F/E/P；51–84 P/H/E；86–101 H/E；103–120 E/H/P；122–149 H/E/P；151–166 H/E；168–190 F/E/P；192–199 P/E。 | 命令与端点大多是代码合同。`slow_stream_is_not_cut_by_total_timeout` 是 ignored；数据集 scanner grammar/4MB内存流式差异不是全覆盖结论。凭据脱敏处只静态查看。 |
-| `rs-codearts/README.md`（1–252） | 1–7 F/H/P；9–18 F/E/P；20–47 F/E/P；49–73 F/P；75–111 F/E/P/H；113–121 H；123–148 F/E/P/H；150–170 H/P/E；172–181 F/E/H；183–207 F/E/P/H；209–230 H/E/P；232–245 E/H/P；247–252 H/F。 | L31–33旧 TM 冷却/换号及L87–88 AK 派生与后续描述、`identity()`实现冲突；源码稳定派生和同号 2/4/6/8/10秒重试已对照。测试未见 queue promote/DELETE cancel/timeout专项回归。 |
+| `rs-codearts/README.md`（1–253） | 1–7 F/H/P；9–18 F/E/P；20–47 F/E/P；49–73 F/P；75–111 F/E/P/H；113–121 H；123–148 F/E/P/H；150–170 H/P/E；172–181 F/E/H；183–207 F/E/P/H；209–230 H/E/P；232–245 E/H/P；247–253 H/F。 | L31–33旧 TM 冷却/换号及L87–88 AK 派生与后续描述、`identity()`实现冲突；源码稳定派生和同号 2/4/6/8/10秒重试已对照。L253为结尾状态摘要。测试未见 queue promote/DELETE cancel/timeout专项回归。 |
 | `rs-comate/README.md`（1–204） | 1–9 F/H；11–23 F/E；25–46 F/P/E；47–66 F/E/P；68–92 H/F/P/E；94–115 F/P/H/E；117–128 E/H；130–154 F/P/E；156–167 H/E；169–204 H/F。 | L111旧`zulucli-1.8.1`兜底与源码`zulucli-4.13.4`/IDE版本动态检测冲突，Task 6b已更正。云端无逐字节黄金、32MB以外连接复用未核实，仍应视作限制。 |
 | `rs-qoder/README.md`（1–282） | 1–5 F/H；6–20 F/P/E；22–31 F/E；33–67 F/P/E/H；70–81 F/E；83–105 F/E/P；107–110 F；112–186 F/E/P/H；187–203 F/E/H/P；204–212 P/E/H；213–219 F/E/H；220–245 F/E/H/P；246–257 H/P/E；259–267 H/E；269–282 E/H。 | 开篇“独立测试端口/未注册GUI”与当前8785/8791注册、dispatch冲突，Task 6b已修。`bypassPermissions`属于安全决定；init-only探针完整不触发用户请求/额度的端到端假worker覆盖仍值得另加。所有活体模型清单仅为相应日期观察。 |
 | `rs-opencode/README.md`（1–164） | 1–7 F/H；9–29 F/E/U；31–45 F/P；47–60 F/E；62–87 F/E/P；89–105 F/E/P；107–120 F；122–136 F/P/E；138–164 H/P。 | GUI注册8784，用户测试命令已改18784；默认 adopt 说明及 `discover.rs` 注释已校正；`autoInstall`显式打开可覆盖默认false已注明。2026-11-13上游指纹/配额观察未重新验证。 |
