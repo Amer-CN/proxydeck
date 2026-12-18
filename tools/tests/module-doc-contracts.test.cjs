@@ -123,7 +123,14 @@ test('GUI guide counts the current workspace, bridge set, and version mirrors', 
     'rs-tuanjie',
     'rs-vibex',
   ]);
-  matches(manifest, /P7d-2 初始的 10 个成员原先各自那份/);
+  assert.equal(memberNames.length, 10, 'root workspace must have ten explicit members');
+  doesNotMatch(manifest, /P7d-2 初始的 \d+ 个成员/);
+  const releaseProfileHeaders = [...manifest.matchAll(/^\[profile\.release\]\s*$/gm)];
+  assert.equal(releaseProfileHeaders.length, 1, 'root manifest must define one release profile');
+  assert.ok(
+    releaseProfileHeaders[0].index > manifest.indexOf('[workspace]'),
+    'release profile must be defined at workspace root',
+  );
   assert.deepEqual(bridgeCounts, [26, 5, 3]);
   assert.equal(bridgeCounts.reduce((sum, count) => sum + count, 0), 34);
   matches(manifest, /把 10 个 `rs-\*` crate/);

@@ -76,9 +76,8 @@ members = [
 #    "碰巧没被并集影响"。教训：**给一个 crate 加 feature 就是给同构建单元的所有 crate 加**。
 
 # 工作区级的 release profile（**唯一的真源**）。
-# P7d-2 初始的 10 个成员原先各自那份 `[profile.release] opt-level = 2` 内容与这里逐字相同，
-# 已在 P7d-2 随「收进 workspace」一并删除（留着 cargo 会逐个打
-# 「profiles for the non root package will be ignored」warning，而口径完全一样）。
+# 将 release profile 提升为 workspace 级配置时，删除了非根成员中的相同配置，
+# 避免 Cargo 忽略非根包的 profile 并发出 warning。
 [profile.release]
 opt-level = 2
 
