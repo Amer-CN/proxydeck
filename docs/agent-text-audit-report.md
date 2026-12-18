@@ -9,13 +9,13 @@
 
 - 原始 `main` 的 33 个 tracked Markdown 文件，按主 checkout 当前工作树原始字节计为 **682,330 B**。根目录 [CLAUDE.md](<F:/AIXM/proxydeck/CLAUDE.md>) 为 **41,004 B**；隔离实施树的精简版本 [CLAUDE.md](<F:/AIXM/proxydeck/.agents/worktrees/agent-text-audit/CLAUDE.md>) 为 **1,858 B**，减少 **95.47%**。两者都以 Windows 工作树字节计；工作树 CRLF 字节数不等同于 Git blob 的 LF 字节数。本表未将 Git blob 字节误记为工作树字节。
 - 规定的原始清单分母为 **68 个 Markdown = 33 tracked + 35 ignored 本地 Markdown**；35 个 ignored 文件实测总计 **761,355 B**。现存 `simplify-project-handoff` 另有 **36** 个 Markdown 副本，单独列数、完全排除在主清单和大小合计之外；本次 `agent-text-audit` 工作树也不计入原始清单。
-- 主 checkout 另有用户保留的两个 untracked 计划/规格 `.md` 副本以及一个 untracked `.txt` prompt。它们不属于上述 68 文件分母，单列元数据，不读取主 checkout 的 prompt 内容，也未修改。因这三个用户文件被排除，68 是规定的审计基线而非把这三份也并入后的物理 `.md` 总数。
+- 主 checkout 另有本次审计创建但未进入基线提交的两个 untracked 计划/规格 `.md` 副本，以及一份在本次会话开始前已存在的用户 `.txt` prompt。三者不属于上述 68 文件分母，单列状态；prompt正文未读且原样保留，agent创建的计划/spec正文已读并在隔离 worktree迭代，原 checkout副本在Task0复制后未改动。68 是规定的 tracked+ignored 基线，并非包含这两个新增 Markdown 后的物理 Markdown 总数。
 - 受审的是“文件存在”“默认加载”与“某次显式打开”三种不同事实。设计认为根 `CLAUDE.md` 是项目默认上下文；但 runner 没有逐子代理 system prompt / 文件打开日志可供核验。磁盘存在某 Markdown 不代表它被注入，清单也不代表模型读过它。
 - 依照已批准设计/Task 1 清单，没有发现仓库内 `AGENTS.md`、skills 或 Cursor rules；用户级 `~/.dsh/AGENTS.md` 和宿主 wrapper 在仓库之外，未改动、不能据此声称已审计或隔离。
 
 ### 数字口径
 
-原始主 checkout HEAD 为 `f9ce8c4`（分支 `main`），tracked Markdown 均为 clean。字节均以 `Get-Item.Length` 对**原始主 checkout 文件**读取，包含其工作树换行字节；不是从当前实施树反推，也未把 Git blob LF 尺寸混入合计。`33 tracked` 清单合计经独立求和为 682,330 B。以下 35 个 ignored 路径由对原始主 checkout 的 `.work` / `.workbuddy-ai` / 本地说明位置分区发现并逐项读取元数据；内容未读。
+原始主 checkout HEAD 为 `f9ce8c4`（分支 `main`），tracked Markdown 均为 clean。字节均以 `Get-Item.Length` 对**原始主 checkout 文件**读取，包含其工作树换行字节；不是从当前实施树反推，也未把 Git blob LF 尺寸混入合计。`33 tracked` 清单合计经独立求和为 682,330 B。最初清点时，35 个 ignored 路径通过 `.work` / `.workbuddy-ai` / 本地说明目录分区发现并采集元数据；其后本地便笺专项审读覆盖23份`.work`顶层 Markdown、`CODELY.md`及指定memory，vendor/reference 10份仍仅核元数据，详见补充章节。
 
 ## 清单：原始主 checkout 的 68 个基线 Markdown
 
@@ -63,7 +63,7 @@
 
 ### 35 ignored 本地 Markdown
 
-所有以下文件的 Git 状态均为 `ignored`，合计 761,355 B。对这些文件只采集了路径、字节数和 ignore 状态；**正文均未审阅**，尤其 `.work` 中的任务提示/日志不因文件名就被视为现行项目指令。
+所有以下文件的 Git 状态均为 `ignored`，合计 761,355 B。初始全量清点只采集了路径、字节数和 ignore 状态；其后对25份本地便笺专项审读，vendor/reference 10份正文仍未审阅。任何任务提示/日志都不因文件名就被视为现行项目指令。
 
 | 原始主路径 | 工作树 B | Git 状态 | 分类 / 处置 |
 |---|---:|---|---|
@@ -111,11 +111,11 @@
 
 | 原始主路径 | B | Git 状态 | 处理 |
 |---|---:|---|---|
-| [docs/superpowers/plans/2026-11-26-cognitive-cost-reduction-prompt.txt](<F:/AIXM/proxydeck/docs/superpowers/plans/2026-11-26-cognitive-cost-reduction-prompt.txt>) | 4,623 | untracked | 预存用户 prompt；未读正文，原样保留。 |
-| [docs/superpowers/plans/2026-12-17-agent-text-audit.md](<F:/AIXM/proxydeck/docs/superpowers/plans/2026-12-17-agent-text-audit.md>) | 21,626 | untracked | 预存计划副本；主 checkout 内容未读/未改。 |
-| [docs/superpowers/specs/2026-12-17-agent-text-audit-design.md](<F:/AIXM/proxydeck/docs/superpowers/specs/2026-12-17-agent-text-audit-design.md>) | 16,686 | untracked | 预存规格副本；主 checkout 内容未读/未改。 |
+| [docs/superpowers/plans/2026-11-26-cognitive-cost-reduction-prompt.txt](<F:/AIXM/proxydeck/docs/superpowers/plans/2026-11-26-cognitive-cost-reduction-prompt.txt>) | 4,623 | untracked, pre-existing user file | 用户 prompt；正文未读，原样保留。 |
+| [docs/superpowers/plans/2026-12-17-agent-text-audit.md](<F:/AIXM/proxydeck/docs/superpowers/plans/2026-12-17-agent-text-audit.md>) | 21,626 | untracked, created during this audit | 本次Agent创建的工作计划副本；task brief/plan正文已读并持续维护；主 checkout副本在Task0复制后未改。 |
+| [docs/superpowers/specs/2026-12-17-agent-text-audit-design.md](<F:/AIXM/proxydeck/docs/superpowers/specs/2026-12-17-agent-text-audit-design.md>) | 16,686 | untracked, created during this audit | 本次Agent创建的设计副本；设计正文已读/维护；主 checkout副本在Task0复制后未改。 |
 
-当前实施 worktree 中对应任务计划/规格副本由 lead 在父提交 `38c9192` 更新；上述 main 的用户文件没有被纳入该计数或提交。本报告本身是在实施 worktree 新增，不进入原始主清单统计。
+当前实施 worktree 中对应任务计划/规格副本由 lead 在父提交 `38c9192` 后于隔离树持续更新；上述 main 文件不属于68个基线tracked/ignored库存，也没有在复制后被改动。本报告本身是在实施 worktree新增，不进入原始主清单统计。
 
 ## 陈述分类与静态审计覆盖
 
@@ -181,7 +181,7 @@
 2. 八份 Golden README 仅核对 Task 6 改动范围/保留 provenance；没有逐条复测黄金历史来源，也未改黄金数据。
 3. `docs/fidelity-audit.md`、旧 cognitive plan/spec、根 `README.md` 主体、`CHANGELOG.md` 历史条目、`PROGRESS.md` / `BLOCKED.md` 的全部历史行均未逐句验证；只按其用户面向/历史角色处理，README 版本 badge 和 changelog 最新块属于机制检查的窄范围。
 4. `docs/model-intel.md` 中所有旧模型目录、上游收费、账号可用性、HTTP/TLS测量、第三方资料和 Comate 历史测试，没有联网复测或全部逐行用当前 Rust 单测核对。历史日期标签不是今天的可用性保证。
-5. 35 个 ignored 文件全部只看 metadata，正文未读；特别是 23 个 `.work` 顶层任务/历史 Markdown 内容未审。10 个 vendor/reference 文档不是本项目默认指令，但将来作为证据仍可能有用。
+5. 25份本地便笺（23 `.work` 顶层 Markdown + CODELY + memory）已作分类审读，但不是逐条技术复核；10份 vendor/reference 正文仅看metadata，未审。
 6. 当前全局 Harness wrapper、外部 `~/.dsh/AGENTS.md`、其它 profile/skills 的具体注入和子代理文件打开轨迹未取得日志，不纳入仓库级事实审核。
 
 ## 根上下文变更：准确的移出/保留清单
@@ -316,6 +316,27 @@ Task 6b 的实际落地范围以提交 `ad61778b91198b0b52b51ca3bc41f9ec8870e570
 
 上述审阅不包含实际敏感值、账号标识、token、秘密或样本字面量。忽略状态、体积大、日期旧或与其他文档重叠均不构成删除授权；本补充不建议删除或清理任何一份文件。大型 rewrite 文件因未读范围明确，不能作全篇内容判断。
 
+## 模块 README 行段覆盖矩阵（静态审读）
+
+下面对 12 份跟踪模块 README 提供行段级分类。`F`=源码/类型/合同重述；`E`=可由现有或建议的自动门禁检查；`P`=不可约协议、安全或用户取舍；`H`=日期化历史、实测或阶段状态；`U`=面向用户/运行说明。它表示已逐行阅读文档文字并将行段归类，**不表示每个技术值都逐一对照源码或重新运行**。源码冲突只在明确列出时称为已核实；历史上游结果仍是历史。
+
+| 文件 | 全文行段分类（覆盖到 EOF；行号为本次审阅工作树对应内容） | 已核实冲突 / 遗留覆盖口径 |
+|---|---|---|
+| `rs-bai/README.md`（1–199） | 1–10 F/H；12–25 U/F/E/P；27–49 F/E/P；51–84 P/H/E；86–101 H/E；103–120 E/H/P；122–149 H/E/P；151–166 H/E；168–190 F/E/P；192–199 P/E。 | 命令与端点大多是代码合同。`slow_stream_is_not_cut_by_total_timeout` 是 ignored；数据集 scanner grammar/4MB内存流式差异不是全覆盖结论。凭据脱敏处只静态查看。 |
+| `rs-codearts/README.md`（1–252） | 1–7 F/H/P；9–18 F/E/P；20–47 F/E/P；49–73 F/P；75–111 F/E/P/H；113–121 H；123–148 F/E/P/H；150–170 H/P/E；172–181 F/E/H；183–207 F/E/P/H；209–230 H/E/P；232–245 E/H/P；247–252 H/F。 | L31–33旧 TM 冷却/换号及L87–88 AK 派生与后续描述、`identity()`实现冲突；源码稳定派生和同号 2/4/6/8/10秒重试已对照。测试未见 queue promote/DELETE cancel/timeout专项回归。 |
+| `rs-comate/README.md`（1–204） | 1–9 F/H；11–23 F/E；25–46 F/P/E；47–66 F/E/P；68–92 H/F/P/E；94–115 F/P/H/E；117–128 E/H；130–154 F/P/E；156–167 H/E；169–204 H/F。 | L111旧`zulucli-1.8.1`兜底与源码`zulucli-4.13.4`/IDE版本动态检测冲突，Task 6b已更正。云端无逐字节黄金、32MB以外连接复用未核实，仍应视作限制。 |
+| `rs-qoder/README.md`（1–282） | 1–5 F/H；6–20 F/P/E；22–31 F/E；33–67 F/P/E/H；70–81 F/E；83–105 F/E/P；107–110 F；112–186 F/E/P/H；187–203 F/E/H/P；204–212 P/E/H；213–219 F/E/H；220–245 F/E/H/P；246–257 H/P/E；259–267 H/E；269–282 E/H。 | 开篇“独立测试端口/未注册GUI”与当前8785/8791注册、dispatch冲突，Task 6b已修。`bypassPermissions`属于安全决定；init-only探针完整不触发用户请求/额度的端到端假worker覆盖仍值得另加。所有活体模型清单仅为相应日期观察。 |
+| `rs-opencode/README.md`（1–164） | 1–7 F/H；9–29 F/E/U；31–45 F/P；47–60 F/E；62–87 F/E/P；89–105 F/E/P；107–120 F；122–136 F/P/E；138–164 H/P。 | GUI注册8784，用户测试命令已改18784；默认 adopt 说明及 `discover.rs` 注释已校正；`autoInstall`显式打开可覆盖默认false已注明。2026-11-13上游指纹/配额观察未重新验证。 |
+| `rs-codebuddy/README.md`（1–662） | 1–7 S/H；9–33 D/T；34–53 D/T/S；55–65 H；66–86 D/T/S/H；88–116 D/T/S；117–133 D/T；135–156 H/S/U；158–213 D/T/P/H；215–234 D/T/P；236–301 D/T/P；302–457 H/D/T；458–473 D/T/P；475–520 H/D/T/S；521–561 T/H；563–601 H/D/T；603–662 D/T/P/H。 | L156/L176“脱敏flag拒启动”和L173 `/v1/stats=501`已与现代码/HTTP合同核实为过时并修正；统计测试总数漏当前`model_routing_contract`、`stream_head_contract`。11140端到端mark-dead/swap/wave覆盖未见，作为覆盖候选而非已修复。 |
+| `rs-tuanjie/README.md`（1–907） | 1–19 H/P；21–76 D/T/P/H；78–178 D/T/P/H；180–306 D/T/P/H；307–308 H；309–475 D/T/S/H；477–571 D/T/H/P；572–695 D/T/H/P；696–731 D/T/H/P；733–822 D/T/P；823–892 H/S/P；894–907 T/H。 | 红线以`golden_p8a`、wire、headers/session合同作证，不可压平。uTLS立场在同文不同章节矛盾；P8c阶段头称剩余water/seed/CDP/model-info，但许多模块/路由已有迁入，`water_handler`仅部分动作未迁。README中模型`model-info-501`测试名与现有路由实现不一致。历史命令未执行且Go源码不在现检出。 |
+| `rs-vibex/README.md`（1–412） | 1–5 H/P；6–139 D/T；141–178 D/T/P；180–204 H/D/T；206–222 D/T/P；224–237 H/P；239–292 H/D/T；294–335 H/T；337–410 H/D/T/P；411–412 N。 | C40对数字`code`转换说明自相矛盾；`util::str_of`及单测显示数字403/402/429会转字符串并处理。WS frame/ping/pong/close/continuation等协议语义不可合并成“WS正常”，control-frame/max-payload专测可能缺少。 |
+| `rs-gui/README.md`（1–564） | 1–43 H/D/T；44–77 D/T/P/H；78–117 D/T/P；118–128 D/T/P；129–195 D/T/P/H；197–234 D/T/H/P；236–261 D/T/H；263–287 D/T/P；288–357 H/P/T/D；358–422 D/T/H/P；425–455 D/T/H/P；458–509 H/T；510–537 H/P/T；539–564 H/P/U。 | workspace数8已改10、当前bridge34已改、版本镜像12已改；传真窗/托盘/焦点等保留人工验收。报告也说明原始行段和历史阶段数不代表当前整体状态。 |
+| `rs-proxy/README.md`（1–210） | 1–12 D/T/P/H；14–31 D/T/P/H/U；33–96 D/T/P；98–113 D/T/H；115–177 D/T/P/H；179–193 D/T/H/P；195–210 D/T/H/P/U。 | “未接入GUI”已改为实际`-headless`分发；未声称生产切流已部署。C1–C48大部分是合同重述；golden/http/live_stream合同仅覆盖已列场景，README差异和未覆盖仍有判断。TLS/真实上游行为不以自动化假数据代替。 |
+| `plugins/codebuddy2api/README.md`（1–498） | 1–53 U/F/H/P；55–118 U/F/E/P；120–210 U/F/E/P；212–248 U/F；252–315 U/H/P；318–350 U/F/E/P；353–399 F/H/P/U；403–498 U/F/H/P。 | 用户手册不是全局Agent指令。模型清单改为动态探测+fallback表述；文件清单和Docker缺漏`responses_projection.py`已修并添加静态COPY合同测试。日志可能落完整请求/响应正文，保留本地敏感内容风险提示；适配器行为未改，未执行Docker build。 |
+| `plugins/tuanjie2api/README.md`（1–165） | 1–16 U/F/P/H；18–37 U/F/H/P；39–51 U/F/H/P；53–60 U/F/P/H；62–90 U/F/P/H；92–120 U/F/P/H；122–145 H/P/F；147–157 F/P/H；159–165 U/H/P。 | 用户手册，非全局Agent规则。删除未实现的CODELY_AUTH_DIR说法；只描述源码消费字段、rc.58 UA/签名、机器本地BAT路径及loopback限定。health返回截断配置key的安全结构只提示、不展示值、不改endpoint行为。模型可用性属日期化上游观察。 |
+
+这些行段分类是静态文本审阅覆盖证明，不是每个段落中每个测试数字/命令都被重新执行。当前模块README已经逐章分段覆盖，但日期化外部行为、所有历史差异的正确性及全文每个精确测试计数仍不等于重新验证结果。若报告摘要与某个模块某段措辞冲突，以相应章节矩阵和已引用源码测试作为边界，不自动声称全面修正。
+
 ## Final review fix wave (2026-12-18)
 
 This final whole-branch review fixed the contract gaps below. It did not run the full `tools/verify-cognitive-contracts.ps1` matrix or `build-rs.ps1 -Final`; both remain explicitly unrun.
@@ -347,7 +368,7 @@ After implementation, the same Node suite showed **23 pass / 0 fail / 0 skipped*
 | `pwsh -NoProfile -File tools/tests/check-clean-tree.tests.ps1` | exit 0; 18/18 passed, including Chinese/space filename rejection and restoration |
 | `pwsh -NoProfile -File tools/tests/build-rs-final-gate.tests.ps1 -Root .` | exit 0; dirty refusal before markers, clean path reaches isolated release tests; no build/copy/cleanup |
 | `cargo test -p rs-gui --locked --offline --test release_sync --test ui_html` | exit 0 in fresh task-specific temp `CARGO_TARGET_DIR`; release_sync 1/1, ui_html 4/4 |
-| `node --test tools/tests/module-doc-contracts.test.cjs` | exit 0; 10 pass, 0 fail, 0 skipped |
+| `node --test tools/tests/module-doc-contracts.test.cjs` | exit 0; 14 pass, 0 fail, 0 skipped (after Task 6d) |
 | `pwsh -NoProfile -File tools/tests/sync-ui.tests.ps1` | exit 0; 4/4 passed |
 | PowerShell parser on `tools/verify-cognitive-contracts.ps1` and `tools/tests/check-clean-tree.tests.ps1` | exit 0; 2/2 parsed without errors |
 | `node --check tools/check-changelog.cjs` and `node --check tools/tests/check-changelog.test.cjs` | both exit 0 |
@@ -356,3 +377,27 @@ After implementation, the same Node suite showed **23 pass / 0 fail / 0 skipped*
 The first Cargo attempt reused an existing shared target artifact compiled from a deleted Task 5b temporary clone and failed to read that old clone's `app/ui.html`. A fresh GUID target under the OS temp directory rebuilt against this worktree and passed; the shared cache was not removed or modified by cleanup. Compilation emitted the previously recorded deprecation and dead-code warnings.
 
 `tools/verify-cognitive-contracts.ps1` was restored to UTF-8 BOM after adding the local CLI step. A follow-up root scan caught that the first version of the new PowerShell fixture embedded literal Chinese characters in a no-BOM script (`verify-agent-text` reported non-ASCII byte at offset 3389). The test now builds the runtime filename from ASCII `[char]` code points, preserving the space/Chinese filename case while keeping the source ASCII. The final root verifier passes with CLAUDE 1,858/4,096 and 10 tracked PowerShell files; the BOM is `EF BB BF`, and both modified PowerShell files parse successfully. The full cognitive verifier itself remains unrun because it writes under protected `.work` and invokes the broad Cargo matrix. No -Final, service, network, credential, push, merge or release action was performed.
+
+## Additional source-metadata text audit (Task 6d)
+
+Beyond Markdown, current Cargo descriptions and source module comments were sampled for carried-forward migration-state text. Task 6d added narrow source-contract assertions before changing these statements (initial 8 pass / 6 fail; a newly added stale historical-count case then 13 pass / 1 fail); after corrections the expanded `module-doc-contracts` test suite is 14/14.
+
+- Root Cargo workspace comment now counts 10 `rs-*` members; GUI-dispatched package descriptions no longer claim they are test-only or unintegrated. `rs-proxy` is distinguished as GUI `-headless`, not a PluginDef entry.
+- `rs-bai/src/lib.rs` no longer says B.AI is absent from the GUI registry; `rs-codearts/src/lib.rs` now describes stable identity-based `x-ot-session-id`; `rs-gui/src/webview.rs` separates current 34 bindings (26 Go-compatible + 5 Rust plugin + 3 fax) from the historical Go reference (26+4+3).
+- `rs-tuanjie/src/lib.rs` narrows remaining work to specific unimplemented water-probe actions/channel-model fetch behavior; existing `water_handler`, `seedcheck`, `cdp_browser` modules and `/model/info` route are no longer blanket-described as wholly unmigrated.
+- This is a targeted static-comment clean-up, not a full audit of all Rust comments or all `Cargo.toml` descriptions. Historical “P7/P8” labels remain where they explain provenance.
+- `rs-gui --lib` partial test run was 127 pass / 1 fail: existing `dpapi::tests::decrypts_a_go_written_blob` fixture fails its PDAPI1-shape assertion; no golden/fixture changed. Focused `rs-codearts` passed 74; `rs-tuanjie --lib` passed 167 with 1 ignored. The final release_sync/UI integration pair was rerun separately with a fresh target and passed 1+4.
+- This static source-comment audit is targeted, not all Rust comments or every Cargo package description. Historical P7/P8 labels remain when they explain provenance; behavior/date-sensitive claims are not promoted to current live facts. The module-doc tests assert selected stable source phrases and declared counts, not full Rust syntax semantics.
+- The legacy Python Tuanjie health-response warning remains informational; no endpoint behavior/security payload was altered. Docker COPY was checked statically only, not via image build/network.
+
+### Cargo / Rust module-comment residual correction
+
+Task 6d was committed as `b4ab763570cf0d270e4c28fe2b47084b1c3e1a35` (`docs: correct stale Rust source comments`). Its static contracts verified 10 explicit workspace members, GUI-dispatchable Cargo descriptions, current B.AI dispatch, CodeArts stable identity derivation, Tuanjie’s actual remaining water-probe scope, and the 34-binding composition. The red fixtures initially caught stale statements (8/14 pass then 13/14 after adding the historical count case); after corrections the module-doc test passes 14/14. The contracts are narrow text/source checks, not a semantic parser of all Cargo/Rust comments.
+
+Offline crate checks recorded for that commit: CodeArts 74 pass; Tuanjie library 167 pass/1 ignored. GUI library result was 127 pass/1 fail because the existing `decrypts_a_go_written_blob` DPAPI fixture is not a valid PDAPI1 blob; no golden or fixture was changed. The test asserting the current 34 GUI bindings passed. This specific failure is preserved and is not represented as full-workspace verification.
+
+The first Task 6d draft described the P7d-2 initial workspace as “10 members”, which was not independently grounded. Task 6e checked Git history: commit `22ea286` created the root workspace with 8 members, while the current manifest has 10. The historical count was removed from Cargo comments (the current explicit ten-member list remains); the regression test prevents reintroducing a claimed P7d-2 count. This changes documentation/tests only, not code behavior.
+
+## Task 5b test-worktree behavior correction
+
+The Rust `ui_html` integration test no longer runs `git show HEAD:app/ui.html`: it compares the current checked-out `app/ui.html`, embedded bytes, recorded SHA and length, so ordinary pre-commit UI edits can be tested. The raw Git blob SHA/EOL property is instead proven by the disposable `core.autocrlf=true` clone red/green fixture and static `.gitattributes` checks. This avoids a HEAD-coupled failure while retaining the tested byte contract; reports no longer claim the Rust integration test itself reads the blob.

@@ -46,8 +46,11 @@
 - 后续模块指南复核发现若干 tracked README 有与当前 Rust/插件源码相反的操作说法：只修有直接源码/测试证据的冲突，并添加窄范围 docs-contract tests；不借机压缩各模块的协议史或用户手册。
 - 发现 `plugins/codebuddy2api/Dockerfile` 未复制其 Python converter 必须导入的 `responses_projection.py`。在只读文件清单断言支持下补齐 COPY，避免 README 的 Docker quickstart 按现状可能 ImportError；不执行 Docker build/拉取镜像。
 - 在 `plugins/tuanjie2api` 用户手册只更正当前运行事实并提示本地 health/鉴权边界；health 返回敏感截断值的问题仅作为待用户安全复核，不改端点行为。
-- 模块 README 只修经过只读代码/测试核对的现役冲突：CodeBuddy 启动分流/501/test inventory、CodeArts 退避/会话派生、Comate 版本 fallback、Qoder GUI 集成、OpenCode 的测试端口/服务发现、GUI crate/bridge 计数、COMMAND GUI 实际 dispatch，以及 Python 插件中未实现的配置项和 Docker COPY 缺漏。未核实的上游/真人登录/协议能力保持日期限定或显式未核实。
+- 模块 README 与邻接构建元数据/源码头注释只修经过只读代码/测试核对的现役冲突：CodeBuddy 启动分流/501/test inventory、CodeArts 退避/会话派生、Comate 版本 fallback、Qoder GUI 集成、OpenCode 的测试端口/服务发现、GUI crate/bridge 计数、COMMAND GUI 实际 dispatch，以及 Python 插件中未实现的配置项和 Docker COPY 缺漏。另修根 Cargo 成员数、GUI-integrated crate description、B.AI/Tuanjie/CodeArts/webview 源码头注释中与实现矛盾的阶段事实，并以窄静态合同防回归。未核实的上游/真人登录/协议能力保持日期限定或显式未核实。
 - 对新增静态模块文档合同测试采用窄断言，防止已经证实的冲突复发；不做全 README 逐句 lint。Docker 路径只静态核对，不下载镜像/执行网络构建。
+- 模块深读补充发现 Cargo metadata 与Rust源码注释还有明确过期的集成状态/计数：当前workspace十成员曾被旧注释写成9；多个 crate description仍写“未接入 GUI/测试端口”；B.AI `lib.rs`仍写“不注册Go GUI”；GUI桥总数注释仍为33；CodeArts `session id 按AK派生`与实现冲突；Tuanjie模块头 P8c未迁状态与已有模块/路由冲突。只修此类来源明确的内容，并用静态docs-contract测试锁定这些项及根workspace当前成员数/桥合同数；不改功能行为。
+- 历史注释上的P7d-2成员数量必须以Git历史证实而非按当前workspace倒推；即使已在旧提交核验，若旧数字不利于当前维护价值且无必要，删除历史计数而保留release-profile机制说明。
+- 模块审计发现CodeBuddy Docker smoke test不执行构建；Task6b仅增加Dockerfile导入覆盖测试，不能宣称镜像已实测构建。
 
 ## 受限消融预登记
 

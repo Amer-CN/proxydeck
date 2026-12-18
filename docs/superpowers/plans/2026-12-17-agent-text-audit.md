@@ -225,6 +225,26 @@
 - [x] Run module-doc tests, `node --check`, and assigned focused Rust/plugin suites as recorded in Task 6b report. Docker build was not run because it was explicitly excluded.
 - [x] Commit only scoped files; unresolved source/upstream observations are recorded as limitations, not treated as completed fixes.
 
+**Post-implementation follow-up found additional stale Cargo/source metadata not included in the first module audit.** A follow-up may update only the comments/Cargo descriptions listed in Task 6d; do not broaden into README prose without a direct test/registry proof.
+
+## Task 6d：纠正残留源码注释与crate metadata
+
+**Files:** Modify root `Cargo.toml` count comment, the descriptions in GUI-dispatchable `rs-*/Cargo.toml` manifests, `rs-bai/src/lib.rs` header comment, `rs-tuanjie/src/lib.rs` remaining-surface comment, `rs-codearts/src/lib.rs` session derivation comment, stale `rs-gui/src/webview.rs` bridge-count comments, `.github/workflows/agent-text-contracts.yml` path filters, and `tools/tests/module-doc-contracts.test.cjs`.
+
+- [x] Add tests in `tools/tests/module-doc-contracts.test.cjs` for 10 explicit root Cargo workspace members; no Cargo package description claiming a GUI-dispatchable crate is “未接入 GUI/测试端口用”；`rs-bai` dispatch integration; current GUI bridge composition 26 Go-compatible + 5 plugin + 3 fax = 34 while preserving Go-baseline 26+4 comments; stable CodeArts identity derivation; and an accurately scoped Tuanjie remaining `/water-probe` action list. RED: 8/14 and then 13/14 passed before final stale source note cleanup; GREEN: 14/14.
+- [x] Correct only currently false comments/metadata: remaining Cargo count comment to 10; GUI-integrated Cargo descriptions remove test-only/unintegrated claim but retain historical stage labels; rs-bai states current Rust GUI dispatch; rs-gui webview comments to 34/26+5+3; rs-codearts lib comment states stable identity not AK; rs-tuanjie header says P8c modules exist and names only unimplemented water-probe actions / non-fetched channel models / model-info upstream limitation.
+- [x] Add exact modified Cargo/source-comment paths to Windows workflow filters. Run Node contract test RED→GREEN, `node --check`, `cargo test -p rs-gui --locked --lib` plus `cargo test -p rs-codearts --locked` and `cargo test -p rs-tuanjie --locked --lib` offline. GUI lib result: 127 passed/1 known DPAPI fixture failure; CodeArts 74 passed; Tuanjie 167 passed/1 ignored.
+- [x] Ensure current plugin list/dynamic ports are still treated as the source; tests do not assert runtime service availability or external upstream status. Commit only the identified comment/metadata/test files.
+
+## Task 6e：移除错误的历史workspace计数
+
+**Files:** Modify only the root `Cargo.toml` release-profile comment, its assertion in `tools/tests/module-doc-contracts.test.cjs`, and the Task 6d report wording.
+
+- [x] Use the repository history to verify the original P7d-2 workspace member count; do not infer a historical count from today's ten members. Verified `22ea286:Cargo.toml` had 8 members; no root Cargo file existed in its parent.
+- [x] Replace the unsupported/historical `10 members at P7d-2` phrase with a count-free explanation: non-root profiles were removed when the profile became workspace-level; avoid repeating a number that can drift.
+- [x] Update the Node test to assert the current root manifest has ten members and that the single `[profile.release]` is workspace-level, without locking a historical member count.
+- [x] Run `node --test tools/tests/module-doc-contracts.test.cjs` RED→GREEN, `git diff --check`; report the verified correction. Cargo/test changes committed as `c746477`; audit-report correction is included in final audit docs commit.
+
 ## Task 6c：修正审阅发现的两处失效入口链接
 
 **Files:** Modify `docs/development-map.md`; update the corresponding deferred-minor status in `docs/agent-text-audit-report.md`.
@@ -248,7 +268,7 @@
 
 **Files:** all changed files from Tasks 3–7; no unrelated files.
 
-- [x] Run focused Node changelog/text/module-doc tests, PowerShell clean-tree/sync-ui tests, the real-root changelog and agent-text CLIs, the fake Final gate fixture, and `cargo test -p rs-gui --locked --test release_sync --test ui_html` using a fresh task-specific Cargo target. The full `verify-cognitive-contracts.ps1` was not run because it writes under protected `.work` and invokes the broad Cargo matrix.
+- [x] Run focused Node changelog/text/module-doc tests, PowerShell clean-tree/sync-ui tests, the real-root changelog and agent-text CLIs, the fake Final gate fixture, and `cargo test -p rs-gui --locked --test release_sync --test ui_html` using a fresh task-specific Cargo target. Additional `cargo test -p rs-gui --locked --lib` for Task6d had one existing DPAPI fixture failure (127 pass/1 fail) while relevant `shell_contract` passed; CodeArts 74 and Tuanjie lib 167 pass/1 ignored. The full `verify-cognitive-contracts.ps1` was not run because it writes under protected `.work` and invokes the broad Cargo matrix.
 - [x] `git diff --check` passes; root `CLAUDE.md` is 1,858/4,096 bytes. All final edits and test fixtures were confined to the assigned worktree; the pre-existing prompt and other worktree were not modified.
 - [x] Did not run `build-rs.ps1 -Final`, push, tag, release, or operate production services.
 - [x] Detailed final review report records commands/results, initial stale shared-target artifact and fresh rebuild, prior UI hash repair evidence, unavailable A/B/C medians, preserved ignored/user cleanup candidates, and unverified session-log limits.
