@@ -269,6 +269,6 @@
 **Files:** all changed files from Tasks 3–7; no unrelated files.
 
 - [x] Run focused Node changelog/text/module-doc tests, PowerShell clean-tree/sync-ui tests, the real-root changelog and agent-text CLIs, the fake Final gate fixture, and `cargo test -p rs-gui --locked --test release_sync --test ui_html` using a fresh task-specific Cargo target. Additional `cargo test -p rs-gui --locked --lib` for Task6d had one existing DPAPI fixture failure (127 pass/1 fail) while relevant `shell_contract` passed; CodeArts 74 and Tuanjie lib 167 pass/1 ignored. The full `verify-cognitive-contracts.ps1` was not run because it writes under protected `.work` and invokes the broad Cargo matrix.
-- [x] `git diff --check` passes; root `CLAUDE.md` is 1,858/4,096 bytes. All final edits and test fixtures were confined to the assigned worktree; the pre-existing prompt and other worktree were not modified.
+- [x] `git diff --check` passes; the Task 6 intermediate root was 1,858/4,096 bytes and the final root after restoring the concise version policy is 2,457/4,096. All final edits and test fixtures were confined to the assigned worktree; the pre-existing prompt and other worktree were not modified.
 - [x] Did not run `build-rs.ps1 -Final`, push, tag, release, or operate production services.
 - [x] Detailed final review report records commands/results, initial stale shared-target artifact and fresh rebuild, prior UI hash repair evidence, unavailable A/B/C medians, preserved ignored/user cleanup candidates, and unverified session-log limits.

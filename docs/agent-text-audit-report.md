@@ -198,7 +198,7 @@
 - 原行 403–435 的常用命令大全、生产端口启动示例和推送例子；常用安全验证入口留在架构地图/工具中，危险动作样例不属于默认许可。
 - 原行 437–485 的完整凭证/签名参数和一次性实测细节；具体敏感字面量不复制到报告。根文件保留禁止未经授权触碰的保护面，并链接到代码/Golden 证据。
 
-Final review 后根文件恢复了简明的人类判断规则。当前已跟踪的版本是 v4.11.0；当前隔离工作树根文件大小按 Windows 字节计为2,457 B（在预算内），以当前文件而非 Task 6 中间版实测。以下为根文件的相关现行原文摘录：
+Final review 后根文件恢复了简明的人类判断规则，包括版本段位/发版节奏和“修复先转红再修绿、不删测或跳过”的通用质量原则。当前已跟踪版本为 v4.11.0；隔离工作树根文件当前为2,457 Windows工作树字节（在预算内），不是Task 6中间版尺寸。以下为根文件相关现行原文摘录：
 
 ```markdown
 - 不自行升版或发布；普通任务只开发、验证和提交获准的改动，发版由用户统一安排，积累改动集中发版而非一项一版。推送、合并、改发布日志、打 tag、Release、打包换装均须用户明确要求。
@@ -381,7 +381,7 @@ After implementation, the same Node suite showed **23 pass / 0 fail / 0 skipped*
 
 The first Cargo attempt reused an existing shared target artifact compiled from a deleted Task 5b temporary clone and failed to read that old clone's `app/ui.html`. A fresh GUID target under the OS temp directory rebuilt against this worktree and passed; the shared cache was not removed or modified by cleanup. Compilation emitted the previously recorded deprecation and dead-code warnings.
 
-`tools/verify-cognitive-contracts.ps1` was restored to UTF-8 BOM after adding the local CLI step. A follow-up root scan caught that the first version of the new PowerShell fixture embedded literal Chinese characters in a no-BOM script (`verify-agent-text` reported non-ASCII byte at offset 3389). The test now builds the runtime filename from ASCII `[char]` code points, preserving the space/Chinese filename case while keeping the source ASCII. The final root verifier passes with CLAUDE 1,858/4,096 and 10 tracked PowerShell files; the BOM is `EF BB BF`, and both modified PowerShell files parse successfully. The full cognitive verifier itself remains unrun because it writes under protected `.work` and invokes the broad Cargo matrix. No -Final, service, network, credential, push, merge or release action was performed.
+`tools/verify-cognitive-contracts.ps1` was restored to UTF-8 BOM after adding the local CLI step. A follow-up root scan caught that the first version of the new PowerShell fixture embedded literal Chinese characters in a no-BOM script (`verify-agent-text` reported non-ASCII byte at offset 3389). The test now builds the runtime filename from ASCII `[char]` code points, preserving the space/Chinese filename case while keeping the source ASCII. The root verifier passed at the Task 6a intermediate size of 1,858/4,096 with 10 tracked PowerShell files; after the final policy restoration, the fresh root scan passed at 2,457/4,096. The BOM is `EF BB BF`, and both modified PowerShell files parse successfully. The full cognitive verifier itself remains unrun because it writes under protected `.work` and invokes the broad Cargo matrix. No -Final, service, network, credential, push, merge or release action was performed.
 
 ## Additional source-metadata text audit (Task 6d)
 
