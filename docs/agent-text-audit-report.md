@@ -315,3 +315,44 @@ Task 6b 的实际落地范围以提交 `ad61778b91198b0b52b51ca3bc41f9ec8870e570
 | `.workbuddy-ai/memory/2026-09-14.md` | 1,070 | ignored | 已读，作分类审阅 | 高：日期化用户记忆可能不再适用；与本地任务上下文及项目规则可能重叠，不视为默认仓库指令。 |
 
 上述审阅不包含实际敏感值、账号标识、token、秘密或样本字面量。忽略状态、体积大、日期旧或与其他文档重叠均不构成删除授权；本补充不建议删除或清理任何一份文件。大型 rewrite 文件因未读范围明确，不能作全篇内容判断。
+
+## Final review fix wave (2026-12-18)
+
+This final whole-branch review fixed the contract gaps below. It did not run the full `tools/verify-cognitive-contracts.ps1` matrix or `build-rs.ps1 -Final`; both remain explicitly unrun.
+
+- `tools/check-changelog.cjs` now validates strict SemVer numeric core segments (`0` or a nonzero digit followed by digits), rejecting leading-zero forms such as `v04.11.0`. `APP_VERSION` parsing now accepts harmless whitespace/newlines around its type, value and semicolon while requiring exactly one declaration and a strict version string. Diagnostics retain `lib.rs:<line>` locations.
+- `tools/tests/check-changelog.test.cjs` verifies leading-zero `APP_VERSION` and title rejection, valid `v0.1.0`, multiline declaration parsing, and that both CI and the local cognitive verifier invoke the real-root `node tools/check-changelog.cjs --root .` check. The Windows workflow runs that CLI after its fixture tests; `tools/verify-cognitive-contracts.ps1` invokes the CLI using `$Root` without changing the existing CLAUDE budget gate.
+- `tools/tests/check-clean-tree.tests.ps1` adds an untracked filename containing spaces and Chinese characters; the temp Git repository rejects it as dirty, then passes after removal. Existing CRLF handling remains unchanged.
+
+### RED → GREEN evidence
+
+Before implementation, `node --test tools/tests/check-changelog.test.cjs` showed **19 pass / 4 fail**. The four intended failures were: `v04.11.0` was accepted; harmless multiline `APP_VERSION` was rejected at `rs-gui/src/lib.rs:1`; the workflow lacked the real-root CLI command; and the local cognitive verifier lacked it. The clean-tree fixture with the new filename then passed its required reject/restore assertions.
+
+After implementation, the same Node suite showed **23 pass / 0 fail / 0 skipped**. Exact final output summary:
+
+```text
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+ℹ skipped 0
+```
+
+### Focused verification
+
+| Command | Result |
+|---|---|
+| `node --test tools/tests/check-changelog.test.cjs` | exit 0; 23 pass, 0 fail, 0 skipped |
+| `node tools/check-changelog.cjs --root .` | exit 0; current latest block matches `v4.11.0` |
+| `node --test tools/tests/verify-agent-text.test.cjs` | exit 0; 7 pass, 0 fail, 0 skipped |
+| `pwsh -NoProfile -File tools/tests/check-clean-tree.tests.ps1` | exit 0; 18/18 passed, including Chinese/space filename rejection and restoration |
+| `pwsh -NoProfile -File tools/tests/build-rs-final-gate.tests.ps1 -Root .` | exit 0; dirty refusal before markers, clean path reaches isolated release tests; no build/copy/cleanup |
+| `cargo test -p rs-gui --locked --offline --test release_sync --test ui_html` | exit 0 in fresh task-specific temp `CARGO_TARGET_DIR`; release_sync 1/1, ui_html 4/4 |
+| `node --test tools/tests/module-doc-contracts.test.cjs` | exit 0; 10 pass, 0 fail, 0 skipped |
+| `pwsh -NoProfile -File tools/tests/sync-ui.tests.ps1` | exit 0; 4/4 passed |
+| PowerShell parser on `tools/verify-cognitive-contracts.ps1` and `tools/tests/check-clean-tree.tests.ps1` | exit 0; 2/2 parsed without errors |
+| `node --check tools/check-changelog.cjs` and `node --check tools/tests/check-changelog.test.cjs` | both exit 0 |
+| `git diff --check` | exit 0; no whitespace errors (Git emitted only expected LF-to-CRLF working-copy notices) |
+
+The first Cargo attempt reused an existing shared target artifact compiled from a deleted Task 5b temporary clone and failed to read that old clone's `app/ui.html`. A fresh GUID target under the OS temp directory rebuilt against this worktree and passed; the shared cache was not removed or modified by cleanup. Compilation emitted the previously recorded deprecation and dead-code warnings.
+
+`tools/verify-cognitive-contracts.ps1` was restored to UTF-8 BOM after adding the local CLI step. A follow-up root scan caught that the first version of the new PowerShell fixture embedded literal Chinese characters in a no-BOM script (`verify-agent-text` reported non-ASCII byte at offset 3389). The test now builds the runtime filename from ASCII `[char]` code points, preserving the space/Chinese filename case while keeping the source ASCII. The final root verifier passes with CLAUDE 1,858/4,096 and 10 tracked PowerShell files; the BOM is `EF BB BF`, and both modified PowerShell files parse successfully. The full cognitive verifier itself remains unrun because it writes under protected `.work` and invokes the broad Cargo matrix. No -Final, service, network, credential, push, merge or release action was performed.

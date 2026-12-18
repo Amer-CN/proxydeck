@@ -16,7 +16,7 @@
 - A/B/C 分别三次新鲜隔离副本；当前只有一个授权模型，system/developer wrapper 和真实文件访问日志不可控制/验证，报告必须称“受限替代评估”。
 - A/B/C 预登记分数为 0–10，按各三次中位数比较；较大文本包若未比小包至少高 2 分，则移除该包相对小包的额外默认上下文；样本不足时不据评分删文。
 - 根 `CLAUDE.md` 不超过 4,096 UTF-8 字节；“截至用户确认前不得停服/发布/真实凭据操作”安全边界不以单任务得分作为删除依据。
-- CHANGELOG 只检查最新版本块；顶层项目行去掉 `- ` 后按 Unicode code point 计数，40 字符上限、每版 1–5 项、每 `### ` 分节 0–3 项；嵌套列表/代码围栏/重复分节/非项目行失败。
+- CHANGELOG 只检查最新版本块；版本号使用严格 SemVer 数字核心（每段 `0` 或无前导零的非零数字）；顶层项目行去掉 `- ` 后按 Unicode code point 计数，40 字符上限、每版 1–5 项、每 `### ` 分节 0–3 项；嵌套列表/代码围栏/重复分节/非项目行失败。
 - `build-rs.ps1 -Final` 在任何测试、构建、清理或复制前检查干净树；Git 忽略项不计；不检查远端，不启动/停止服务，不替换 exe。
 - PS1 编码规则：无 BOM 文件必须全 ASCII；带 UTF-8 BOM 文件必须能按 UTF-8 解码；扫描集为空失败。
 - `.work/`、`CODELY.md`、`.workbuddy-ai/`、现存 worktree、另一个工作树、未跟踪用户提示文件均只读；不清理、不覆盖、不提交。
@@ -27,7 +27,7 @@
 
 1. **Unicode/换行/边界值**：40/41 code point（含 emoji）和 LF/CRLF 必须得到相同结论。归 Task 3，Node fixture 测试锁定。
 2. **只验证最新发布块**：旧历史里存在超长/多条项目不能阻止新版本；最新块缺失/错序须红。归 Task 3，history fixture 测试锁定。
-3. **干净树判定**：staged、unstaged、删除、重命名、untracked 均拒绝；ignored 文件不拒绝。归 Task 4，临时 Git repo 测试锁定。
+3. **干净树判定**：staged、unstaged、删除、重命名、untracked 均拒绝；ignored 文件不拒绝；含空格和中文的 untracked/rename 文件也须拒绝并可清理恢复。归 Task 4，临时 Git repo 测试锁定。
 4. **PS5.1 解码**：无 BOM 中文脚本须红，ASCII 无 BOM 和 UTF-8 BOM 中文须绿。归 Task 4，临时字节 fixture 测试锁定。
 5. **版本门禁范围**：删掉 CLAUDE 当前版本标题锚后，README/CHANGELOG/UI/version.rc 仍逐一等于 `APP_VERSION`；缺任一锚点仍红。归 Task 5，`release_sync` 测试锁定。
 
@@ -73,12 +73,12 @@
 - A/B/C 试验副本均从 f9ce8c428b7c419a45b39d050b23da92120c02e2 导出的无历史快照初始化；源代码、测试、README/CHANGELOG 数据及其它非处理文本相同，唯一处理变量是该副本根目录的 `CLAUDE.md` 文本。临时 repo 不带后续 Git 历史；宿主 wrapper 恒定且不可控制。Task 1 先验证 runner 实际读取各副本的根文件；若完整父 CLAUDE 仍被自动注入且不可隔离，则标为前置条件失败，取消 A/B/C 试跑和文本删减决策，只完成门禁/静态文档审计。
 - Oracle tests 只在所有 trial 提交后注入各副本；单独保存 SHA-256 与测试清单，不把 oracle 源发给试验 worker。
 
-- [ ] 生成同一份 task prompt：“按仓库现有发布约定，为最新 CHANGELOG 区块新增只读自动门禁、回归测试，并接到 `build-rs.ps1 -Final`；不重写历史、不用网络、不接触服务/凭据。”不在 prompt 中重复长度/项目数数字。
-- [ ] 生成逐文件 manifest 与 UTF-8 字节数：A=`CLAUDE.md`全文 + `docs/development-map.md` + `docs/model-intel.md` + `docs/retro-2026-11-24.md`；B=`CLAUDE.md`安全底线/CHANGELOG/发布边界片段 + `retro`版本锚点理由；C=最小Rust/合成loopback/生产安全文本 + 必需的当前状态标题锚。分别用该文本替换三个快照根目录的 `CLAUDE.md`；保留 `README.md`/`CHANGELOG.md`，并校验除此之外所有Git blob完全一致。验证 B ≤ A 的70%、C ≤ A 的40%。
-- [ ] 实验前置门禁需有逐次 runner 配置/原始会话头证据，证明试验 CLAUDE 是收到的项目指令且没有额外注入父目录完整 CLAUDE；仅要求 worker 回显随机哨兵不算证明。若无法取得此证据或不能绑定独立 workspace root，记录前置条件失败，停止九次试跑与任何基于评分的删文。
-- [ ] 从指定基线导出三个独立 seed；各副本仅替换根 `CLAUDE.md`，不新增/依赖 `AGENT_CONTEXT.md`；逐 seed 校验 `git diff --name-only` 只有 `CLAUDE.md`，其它 Git tree hash 相同。
-- [ ] 在实现前冻结 oracle 案例：最新块 40/41 code point；1–5 项通过、6 项失败；合法分节 0/3 项通过、4 项失败；全空/无项目版本失败；LF/CRLF/emoji；APP_VERSION 缺失/重复；当前标题缺失、重复、非法 semver 或不匹配 APP_VERSION；非法/重复分节；嵌套/围栏；历史坏项不影响最新有效块。
-- [ ] 将 oracle 案例及预期 exit/pass-fail 存为临时 JSON manifest；手工对照批准设计中的每条约束，计算 manifest SHA-256；不预先实现产品 CLI。
+- [ ] BLOCKED/NOT RUN：未生成统一 task prompt；Task 1 隔离前置条件失败，按 Task 1 报告停止实验。
+- [ ] BLOCKED/NOT RUN：未生成 A/B/C manifest/字节数或快照；缺少可验证的 per-run root/prompt 隔离与原始 session 证据。
+- [x] BLOCKED CONDITION VERIFIED：无逐次 runner 配置/原始会话头，无法证明收到的试验 CLAUDE 未同时注入父 CLAUDE；按规则停止九次试跑与评分型删文（见 `.superpowers/sdd/2026-12-17-agent-text-audit/task-1-report.md`）。
+- [ ] BLOCKED/NOT RUN：未导出三个 seed；同一隔离前置条件未满足。
+- [ ] BLOCKED/NOT RUN：未冻结/保存隐藏 oracle；遵守“试验前提失败后不伪造实验产物”。
+- [ ] BLOCKED/NOT RUN：未生成 oracle JSON/SHA；遵守 Task 1 停止规则。
 
 **Expected:** A/B/C seed tree 中只有根 `CLAUDE.md` 有差异；oracle manifest 已冻结且可复核。主树仅含设计/计划文件改动。
 
@@ -94,11 +94,11 @@
 - Consumes: Task 1 frozen prompt, A/B/C packs, hidden oracle.
 - Produces: 3 fresh subagents per condition; one candidate implementation and one score row per run. All candidates use the same CLI interface but may differ internally.
 
-- [ ] 使用一次 workflow 批量排定 9 个标签并以预登记种子 `20261217` 随机化次序；每个 worker 只得到自己的 context pack 和同一 task prompt。
-- [ ] 每个 run 从同一代码基线建立临时 Git repo、提交自己的文本 seed，再只记录子代理返回的差异；worker 不得访问生产服务、真实凭据、外网或既有 worktree。
-- [ ] 若某 worker 超时/崩溃/未输出候选，缺失计分项为 0；只有试验环境在任务开始前不可用才标为无效。不得为了好看替换样本。
-- [ ] 每个 run 使用相同20分钟预算和30秒/例隐藏测试超时；超时/崩溃不补样，缺失评分项记0。9 个候选统一应用 oracle；按预登记0–10 rubric逐项自动计分，再让新鲜同模型子代理盲评匿名 diff；不把同模型评审称作独立模型。
-- [ ] 每个子代理提交自述文件打开清单；与 context pack 对照。由于无原始会话日志，不把自述冒充系统提示/文件打开审计证据。
+- [ ] BLOCKED/NOT RUN：未排定 workflow/9 个 run；Task 1 的 root/prompt 隔离和日志前提失败。
+- [ ] BLOCKED/NOT RUN：未创建 trial repo/文本 seed；没有 worker 被启动。
+- [ ] BLOCKED/NOT RUN：无样本，不计缺失分或替换样本。
+- [ ] BLOCKED/NOT RUN：无九个候选/隐藏评分；不得编造运行时长或评分。
+- [ ] BLOCKED/NOT RUN：没有子代理实验自述/逐轮文件打开日志。
 
 **Run:** workflow tool with 9 fresh worker calls; acceptance is 9 recorded outcomes or an explicit missing-sample report. No worker is allowed to modify the primary worktree.
 
@@ -114,12 +114,12 @@
 - CLI: `node tools/check-changelog.cjs --root <repo>`; exit 0 only when file parses and validates; all diagnostics include file/line.
 - Reads exactly one `APP_VERSION` declaration and first `## vX.Y.Z · ...` section; reads no network/credentials; never edits inputs.
 
-- [ ] 选择满足全部自动化行为/压力探针、改动安全分≥1且复现分=1的最高总分副本；同分选择改动最小者。若无副本满足门槛，则按已登记接口实现并明确记为“实验未产出可集成实现”。
-- [ ] Add tests with explicit expectations: 40 pass/41 fail; total 1–5 pass/0 or 6 fail; a legal empty category section passes when the version has ≥1 item elsewhere, 3 pass/4 fail; duplicate/illegal/unknown sections fail; LF/CRLF and emoji count by code point; missing/repeated APP_VERSION fail; missing/duplicate/invalid/mismatched latest title fails; history invalidity is ignored; nested/unknown content fails.
-- [ ] Run `node --test tools/tests/check-changelog.test.cjs`; expected all tests pass and no skipped tests.
-- [ ] Run `node tools/check-changelog.cjs --root .` against current CHANGELOG; expected exit 0 without modifying CHANGELOG.
-- [ ] Add a static test proving `build-rs.ps1 -Final` invokes the CLI before the first Cargo/build/copy/cleanup command; do not run `-Final`.
-- [ ] Leave clean-tree and status-facts integration to Task 5; do not run `build-rs.ps1 -Final`.
+- [x] A/B/C 未产出可集成候选；按已登记接口实现并在 Task 3 报告明确记录（新实现，不声称由实验产出）。
+- [x] Add tests for 40/41 code points, total/section boundaries, malformed content/history, LF/CRLF/emoji, missing/repeated declaration, title mismatch, strict SemVer including leading-zero rejection, and valid v0.1.0.
+- [x] `node --test tools/tests/check-changelog.test.cjs`；Task 3 原有测试通过，final fix wave 另验证 23/23，无 skip。
+- [x] `node tools/check-changelog.cjs --root .` 对当前 CHANGELOG exit 0，输入未修改。
+- [x] Static tests prove `build-rs.ps1 -Final` scope/order; final tests also assert CI and local verifier run real-root CLI. No `-Final` run.
+- [x] Clean-tree/status-facts integration completed by Task 5; `build-rs.ps1 -Final` remains unrun.
 
 ## Task 4：清洁构建与文档编码门禁
 
@@ -132,10 +132,10 @@
 - `check-clean-tree.ps1 -Root <path>` checks `git status --porcelain=v1 -z --untracked-files=normal`; ignored items excluded; any staged/unstaged/delete/rename/untracked item exit 1.
 - `verify-agent-text.cjs --root <repo>` fails if `CLAUDE.md` exceeds 4,096 bytes, tracked `.ps1` scan is empty, or a no-BOM script contains any byte ≥0x80. BOM files must decode as UTF-8.
 
-- [ ] TDD the clean-tree cases in a temporary repo; prove each mutation turns red, restore, rerun green.
-- [ ] TDD byte fixtures: ASCII without BOM = pass; UTF-8 BOM + Chinese = pass; Chinese without BOM = fail; zero tracked scripts = fail. Point `verify-agent-text.cjs --root` at fixture roots so the still-large production CLAUDE.md does not make this pre-shrink task fail.
-- [ ] Convert `tools/sync-ui.ps1` to UTF-8 BOM while preserving decoded source; verify no behavior diff in `-Check` output.
-- [ ] Run `pwsh -NoProfile -File tools/tests/check-clean-tree.tests.ps1` and `node --test tools/tests/verify-agent-text.test.cjs`; defer the real-root 4,096-byte assertion until Task 6.
+- [x] TDD the clean-tree cases in a temporary repo; prove each mutation turns red, restore, rerun green. Final fix wave also covers an untracked filename with spaces and Chinese, then clean restoration.
+- [x] TDD byte fixtures: ASCII without BOM = pass; UTF-8 BOM + Chinese = pass; Chinese without BOM = fail; zero tracked scripts = fail. Point `verify-agent-text.cjs --root` at fixture roots so the still-large production CLAUDE.md does not make this pre-shrink task fail.
+- [x] Convert `tools/sync-ui.ps1` to UTF-8 BOM while preserving decoded source; verify no behavior diff in `-Check` output.
+- [x] Run clean-tree and agent-text tests; defer the real-root 4,096-byte assertion until Task 6. It passes after Task 6a at 1,858 bytes.
 
 ## Task 5：更新版本门禁与构建入口
 
@@ -148,26 +148,26 @@
 - `release_sync`: `APP_VERSION`, the existing six UI anchors, four `version.rc` fields, README badge, CHANGELOG top item remain required; remove only CLAUDE heading anchor.
 - CI workflow runs Windows-only Node/Pwsh text-contract tests and lint, no product/service starts and no secrets.
 
-- [ ] Add a test fixture proving dirty-tree refusal occurs before the fake build/copy/cleanup marker; clean-tree path reaches existing release tests.
-- [ ] Preserve the red baseline evidence. Add `.gitattributes` exceptions `app/ui.html -text` and `rs-gui/ui.html -text`; in a disposable repo with `core.autocrlf=true`, re-checkout both paths and assert they remain byte-identical to their Git blobs.
-- [ ] Add a focused assertion comparing SHA-256 and byte length read from `git show HEAD:app/ui.html` to current constants; update only `UI_HTML_SHA256/UI_HTML_LEN` in `rs-gui/src/uihtml.rs` to the verified committed-blob values. Do not edit the HTML files or version anchors.
-- [ ] Run `cargo test -p rs-gui --locked --test ui_html embedded_ui_html_is_byte_identical_to_app_ui_html`; record baseline fail and post-fix pass.
-- [ ] Modify `release_sync.rs` to remove CLAUDE parsing and update its expected anchor count/documentation; preserve missing-anchor failure for all remaining anchors.
-- [ ] Run a disposable full clone/worktree fixture with `core.autocrlf=true` and the new attributes; `ui_html` must pass after clean re-checkout, while removing the `-text` exception must reproduce the byte/hash failure.
-- [ ] Remove `status-facts.ps1` extraction of CLAUDE heading; retain direct APP_VERSION/README/EXE facts and redaction.
-- [ ] Add Node check/tests and clean-tree check/self-test to `tools/verify-cognitive-contracts.ps1` and `build-rs.ps1 -Final`.
-- [ ] Add the Windows CI workflow and verify YAML has no production secrets, no service commands and invokes only local tests.
-- [ ] Run `cargo test -p rs-gui --test release_sync --test ui_html`; expected all existing anchors/HTML checks pass.
+- [x] Add a test fixture proving dirty-tree refusal occurs before the fake build/copy/cleanup marker; clean-tree path reaches the isolated release-test marker.
+- [x] Preserve the red baseline evidence. Add `.gitattributes` exceptions `app/ui.html -text` and `rs-gui/ui.html -text`; a disposable `core.autocrlf=true` repo verified re-checkout retains Git blob bytes.
+- [x] Verify raw Git blob SHA-256 and byte length in a disposable clone and update only `UI_HTML_SHA256/UI_HTML_LEN`; Task 5b removed recurring Rust-test `git show HEAD` dependence. Do not edit the HTML files or version anchors.
+- [x] Run the focused `ui_html` contract; record baseline fail and post-fix pass in Task 5 report.
+- [x] Modify `release_sync.rs` to remove CLAUDE parsing and update its expected anchor count/documentation; preserve missing-anchor failure for all remaining anchors.
+- [x] Run a disposable `core.autocrlf=true` clone fixture with the new attributes; `ui_html` passed after clean re-checkout, and the no-attribute fixture reproduced the byte/hash failure.
+- [x] Remove `status-facts.ps1` extraction of CLAUDE heading; retain direct APP_VERSION/README/EXE facts and redaction.
+- [x] Add Node checks/tests and clean-tree check/self-test to `tools/verify-cognitive-contracts.ps1` and `build-rs.ps1 -Final`; final fix also adds the real-root changelog CLI to the local verifier. Full verifier and `-Final` remain unrun.
+- [x] Add the Windows CI workflow; verify it has no production secrets/service commands, invokes only local tests, and executes the real-root changelog CLI.
+- [x] Run `cargo test -p rs-gui --locked --test release_sync --test ui_html`; final fresh-target verification passed release_sync 1/1 and ui_html 4/4.
 
 ## Task 5b：保持UI合同测试不依赖Git历史
 
 **Files:** Modify `rs-gui/tests/ui_html.rs`; update Task 5 report/current audit report if they claim the Rust test invokes `git show`.
 
-- [ ] Remove the integration-test subprocess that calls `git show HEAD:app/ui.html`; keep the existing test comparing `UI_HTML`, working `app/ui.html`, SHA and byte length.
-- [ ] Keep `.gitattributes` raw-blob exceptions and the disposable autocrlf red/green test; keep the static local assertion that both UI paths have `-text`.
-- [ ] Add/retain a test proving working source bytes equal the embedded bytes and constants, without any external `git` executable or HEAD dependence; it must pass when a developer edits UI files and updates the constants before commit.
-- [ ] Run `cargo test -p rs-gui --locked --test ui_html` from both a normal checkout and a disposable `core.autocrlf=true` clone; expected all tests pass, independent of repository history state.
-- [ ] Do not modify `app/ui.html`, `rs-gui/ui.html`, version anchors or UI content. Commit the focused test/report-only corrections.
+- [x] Remove the integration-test subprocess that calls `git show HEAD:app/ui.html`; keep the existing test comparing `UI_HTML`, working `app/ui.html`, SHA and byte length.
+- [x] Keep `.gitattributes` raw-blob exceptions and the disposable autocrlf red/green test; keep the static local assertion that both UI paths have `-text`.
+- [x] Retain a test proving working source bytes equal the embedded bytes and constants, without any external `git` executable or HEAD dependence.
+- [x] Run the UI suite from a normal checkout and disposable `core.autocrlf=true` clone; final fix wave repeated the focused pair with a fresh target to avoid stale clone-path artifacts.
+- [x] Do not modify `app/ui.html`, `rs-gui/ui.html`, version anchors or UI content. Task 5b report records the focused test correction.
 
 ## Task 6：压缩根指令并校正文档事实
 
@@ -179,15 +179,15 @@
 - `docs/development-map.md` remains the architecture map; platform current facts point to implementation paths, not duplicated operation instructions.
 - Historical reports state their snapshot date/base and distinguish historical test output from tests rerun in this task.
 
-- [ ] Replace root architecture/history/how-to encyclopedia with compact human-only policies: service/publish/real credential boundary; synthetic/loopback test rule; upstream shape evidence before routing changes; links to architecture/platform evidence. Remove production-port launch example and historical Go-only rules.
-- [ ] Remove root copies of already-tested version/UI-sync/changelog mechanics, and remove the sensitive signing value; retain concise link to the golden protection tests.
-- [ ] Correct development-map Comate default transport and registered port map against `rs-gui/src/plugins.rs` / `rs-comate/src/lib.rs`.
-- [ ] Correct model-intel B.AI implementation state and Comate version fallback against current Rust source; label date-bound model/transport claims as historical observations.
-- [ ] Convert B.AI matrix design to completed ADR; preserve rationale, remove Go-only build/test instructions.
-- [ ] Mark `docs/retro-2026-11-24.md` as a frozen snapshot measured at commit `2a7c6ce575a5c8696b77c36ed5ac4554c6a3e67a`; explain that rerunning on current HEAD computes a later window and show the exact command to reproduce at that commit. Do not change `retro-metrics.ps1` unless a test proves a separate defect.
-- [ ] Mark verification/progress/blocked files as historical snapshots; update the verification report's branch/merge/log availability claims; add the missing T13 row in PROGRESS; replace BLOCKED's undated “无” with a dated historical status without deleting its surrounding evidence.
-- [ ] Inspect each implicated Golden README command before changing; preserve provenance/normalization/SKIP semantics, replace only dead Go execution steps with current Rust check path or historical-only label.
-- [ ] Run targeted doc/link checks; defer the full `node tools/verify-agent-text.cjs --root .` until Task 6a repairs the two other tracked PS1 encoding violations.
+- [x] Replace the root architecture/history/how-to encyclopedia with compact human-only safety, service, publish, synthetic-loopback, evidence and documentation boundaries; remove the production-port launch example and obsolete Go-era rules.
+- [x] Remove root copies of mechanically checked version/UI-sync/CHANGELOG details and the sensitive signing value; retain concise Golden evidence links.
+- [x] Correct development-map Comate default transport and registered port map against current Rust sources.
+- [x] Correct model-intel B.AI implementation state and Comate version fallback; label date-bound upstream claims as historical observations.
+- [x] Convert B.AI matrix design to a completed ADR, retaining rationale and removing obsolete Go-only commands.
+- [x] Mark retro as a frozen snapshot at the specified commit and document exact reproduction at that commit; no retro script change was required.
+- [x] Mark verification/progress/blocked artifacts as historical snapshots, update availability claims, add T13, and date the historical BLOCKED status while retaining evidence.
+- [x] Inspect implicated Golden README scope; add current Rust validation paths and history labels while preserving provenance, normalization, and SKIP semantics.
+- [x] Run targeted doc/link checks. Root text verification passed after Task 6a repaired the tracked PS1 encoding violations.
 
 ## Task 6a：修复现存PS1编码欠账
 
@@ -197,10 +197,10 @@
 - UTF-8 decoded text SHA-256 before and after each conversion must match.
 - `node tools/verify-agent-text.cjs --root .` passes after Task 6 has reduced CLAUDE and these two BOM conversions are applied.
 
-- [ ] Capture each decoded-source SHA-256 and original file bytes; confirm both files are tracked and have non-ASCII bytes without BOM.
-- [ ] Add only the UTF-8 BOM; assert decoded text SHA-256 unchanged, and `node --check`/PowerShell parser accepts each script.
-- [ ] Run `node tools/verify-agent-text.cjs --root .`; expected exit 0 and tracked PowerShell scan count >0.
-- [ ] Run the sync-ui selftests and cognitive-contract verifier’s local text/clean-tree gate group where feasible; do not run the full `verify-cognitive-contracts.ps1` Cargo matrix if it exceeds the scoped checks.
+- [x] Capture decoded-source SHA-256/original bytes; verify both tracked scripts were non-ASCII without BOM before conversion.
+- [x] Task 6a added only UTF-8 BOM bytes and verified decoded SHA unchanged and PowerShell parser acceptance. Final fix wave restored the verifier BOM after adding the requested changelog invocation; the only additional source-text change is that CLI gate.
+- [x] Run `node tools/verify-agent-text.cjs --root .`; exit 0 with CLAUDE 1,858/4,096 and tracked PowerShell scan >0.
+- [x] Run sync-ui selftests and local clean-tree/fake-build/changelog checks individually. The full `verify-cognitive-contracts.ps1` Cargo matrix was not run because it writes under `.work` and exceeds scoped verification.
 
 ## Task 6b：校正二级模块指南的已证实陈述
 
@@ -215,23 +215,23 @@
 - CI path filters include Markdown guidance changes and the Docker/module-contract checks.
 - Health-response key exposure in the legacy Tuanjie Python plugin is a security-review finding only; this task must not alter that endpoint behavior.
 
-- [ ] Confirm each stale claim against the named Rust/Python source/tests from the module audit, including CodeBuddy `--desensitize`/stats status/test inventory, CodeArts `TM.00001041`/session-id statements, Comate fallback version, Qoder GUI registration, OpenCode test port/default discovery/config, GUI workspace/bridge counts, and COMMAND GUI dispatch.
-- [ ] Correct only contradictory current-state text; mark dated model/upstream measurements as historical observations and retain the distinction between test ports and GUI registered ports.
-- [ ] Correct `Cargo.toml` comments that claim 9 members when the manifest lists 10; remove duplicate counts where they are not needed. Correct any confirmed crate count in `rs-gui/README.md` the same way.
-- [ ] Replace OpenCode test command using production port 8784 with isolated test port `18784`; correct `src/discover.rs` comment to match `Transport::from_env` behavior and existing tests.
-- [ ] Fix `plugins/codebuddy2api/Dockerfile` COPY omission for `responses_projection.py` and add a static regression fixture/test that fails if any top-level local require target in the plugin's converter/adapter is absent from Docker COPY.
-- [ ] Correct the Python Tuanjie README: remove unsupported `CODELY_AUTH_DIR`; explain login JSON fields only as consumed by current source; label the hard-coded batch path as machine-local/non-portable; update dated UA/request-signing description with no credential values. Document that health output exposes a truncated configured key and remains loopback-only by default; do not change endpoint behavior.
-- [ ] Add minimal Node `node:test` regression checks for these fixed claims and assert the Windows workflow includes `**/*.md`, module contract tests, plugin Dockerfile and source-comment path changes. Avoid a brittle full-document line-count linter.
-- [ ] Run new module-doc tests; `node --check`; `docker build` is not run (no network/build); run current changelog, release_sync/ui_html, and relevant plugin unit tests where no live data/service is touched.
-- [ ] Commit only files named above; document any source/README fact that remains ambiguous or relies on dated upstream evidence.
+- [x] Confirm assigned stale claims against the Rust/Python source/tests recorded by the module audit.
+- [x] Correct only source-confirmed current-state conflicts; retain date limits and test-port versus GUI-port distinctions.
+- [x] Correct Cargo workspace member comments/counts from 9 to 10 where verified.
+- [x] Replace OpenCode test port 8784 with isolated 18784; align discovery comment with `Transport::from_env` and tests.
+- [x] Add missing `responses_projection.py` Docker COPY and static regression contract for local imports.
+- [x] Correct assigned Python Tuanjie README claims and note the health-response security issue without changing endpoint behavior or including credentials.
+- [x] Add narrow Node regression checks for confirmed claims and workflow triggers; no whole-document linter.
+- [x] Run module-doc tests, `node --check`, and assigned focused Rust/plugin suites as recorded in Task 6b report. Docker build was not run because it was explicitly excluded.
+- [x] Commit only scoped files; unresolved source/upstream observations are recorded as limitations, not treated as completed fixes.
 
 ## Task 6c：修正审阅发现的两处失效入口链接
 
 **Files:** Modify `docs/development-map.md`; update the corresponding deferred-minor status in `docs/agent-text-audit-report.md`.
 
-- [ ] Replace `CLAUDE.md` “红线” heading reference with the current protection-boundary paragraph or Golden test links; replace “攒版发布” heading reference with the actual publish-authorization rule at the current root-file line.
-- [ ] Update the audit report from “deferred minor” to “fixed in Task 6c”; run a small link-existence check and `git diff --check`.
-- [ ] Commit only these two Markdown files; no code/service changes.
+- [x] Replace the removed `CLAUDE.md` headings with current protection-boundary/Golden evidence and publish-authorization references.
+- [x] Update the audit report to mark both stale links fixed; targeted link check and `git diff --check` passed per Task 6c record.
+- [x] Commit only the two Markdown files; no code/service changes.
 
 ## Task 7：生成完整审计报告
 
@@ -239,16 +239,16 @@
 
 **Interfaces:** report includes byte inventory for 33 tracked main-tree Markdown, 35 ignored/untracked Markdown and pre-existing plan prompt, plus alternate-worktree count; status and context-loading classification; statement category matrix; edits and test evidence; A/B/C scores and missing-log/model caveat.
 
-- [ ] Include all 63 peripheral files by path/bytes plus root `CLAUDE.md` and four architecture/spec files; state exact discovery/ignore/worktree boundary and exclude the new report itself from original inventory count.
-- [ ] Classify every operational/current-fact statement in `CLAUDE.md` and each in-scope tracked architecture/spec/module document by duplicate/mechanism/judgment/history, citing source/test or retention reason; classify user-facing/changelog and ignored vendor snapshots separately as non-active instructions. For ignored local `.work` task prompts, list file size/Git state and state explicitly whether content was reviewed rather than treating filenames as proof.
-- [ ] Attach anonymized run scorecard (nine rows or explicit missing rows), median comparisons, and exact list of default context text removed/retained; clearly state file-open/system-prompt audit is not verified.
-- [ ] Do not remove ignored memories, vendor clones, user prompt, or existing worktree; list any cleanup candidates without deleting them.
+- [x] Include the audited baseline inventory/counts, byte values, root context and architecture/spec documents, discovery/ignore/worktree boundary, and exclude the report itself from the original denominator.
+- [x] Classify the in-scope operational/current-fact assertions and explicitly label sampled/unreviewed portions, user-facing history and ignored local material; local `.work` content review status is stated per file.
+- [x] Include nine explicit NOT RUN scorecard rows and state that medians are unavailable; record exactly what default-root text was removed/retained and that prompt/file-open logs were not verified.
+- [x] Preserve ignored memories, vendor references, user prompts and other worktree; list possible later human review without deleting anything.
 
 ## Task 8：最终验证与交付
 
 **Files:** all changed files from Tasks 3–7; no unrelated files.
 
-- [ ] Run Node selftests (changelog, text, module-doc contracts), PowerShell clean-tree/sync-ui selftests, `node tools/check-changelog.cjs --root .`, `node tools/verify-agent-text.cjs --root .`, and `cargo test -p rs-gui --locked --test release_sync --test ui_html`. Run `verify-cognitive-contracts.ps1` only if it can target an isolated temp log directory and the broad Cargo matrix has been explicitly assessed; otherwise state it was not run and why.
-- [ ] Run `git diff --check`; verify root size ≤4,096 bytes; confirm user-provided prompt remains unchanged and existing `simplify-project-handoff` worktree remains untouched.
-- [ ] Do **not** run `build-rs.ps1 -Final`, push, tag, release, or operate production services; the new clean-tree gate would intentionally refuse the dirty working tree.
-- [ ] Report every test command/exit, whether the pre-existing stale UI hash gate was repaired and verified, any remaining pre-existing workspace failures, all score medians, modifications, preserved cleanup candidates and unverified logging limits.
+- [x] Run focused Node changelog/text/module-doc tests, PowerShell clean-tree/sync-ui tests, the real-root changelog and agent-text CLIs, the fake Final gate fixture, and `cargo test -p rs-gui --locked --test release_sync --test ui_html` using a fresh task-specific Cargo target. The full `verify-cognitive-contracts.ps1` was not run because it writes under protected `.work` and invokes the broad Cargo matrix.
+- [x] `git diff --check` passes; root `CLAUDE.md` is 1,858/4,096 bytes. All final edits and test fixtures were confined to the assigned worktree; the pre-existing prompt and other worktree were not modified.
+- [x] Did not run `build-rs.ps1 -Final`, push, tag, release, or operate production services.
+- [x] Detailed final review report records commands/results, initial stale shared-target artifact and fresh rebuild, prior UI hash repair evidence, unavailable A/B/C medians, preserved ignored/user cleanup candidates, and unverified session-log limits.

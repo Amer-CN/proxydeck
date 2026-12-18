@@ -3,11 +3,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const APP_VERSION_RE = /^v\d+\.\d+\.\d+$/;
+const APP_VERSION_RE = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const RELEASE_TITLE_RE = /^## (v\S+) · (.+)$/;
 const CATEGORY_NAMES = new Set(['🚀 新功能', '✨ 体验优化', '🐛 Bug 修复']);
-const APP_VERSION_DECLARATION_RE = /^\s*pub\s+const\s+APP_VERSION\s*:/;
-const APP_VERSION_VALUE_RE = /^\s*pub\s+const\s+APP_VERSION\s*:\s*&str\s*=\s*"([^"]+)"\s*;\s*$/;
+const APP_VERSION_DECLARATION_RE = /^[ \t]*pub\s+const\s+APP_VERSION\b/gm;
+const APP_VERSION_VALUE_RE = /^\s*pub\s+const\s+APP_VERSION\s*:\s*&str\s*=\s*"([^"]+)"\s*;/;
 
 function validateLatestChangelog(text, appVersion) {
   const errors = [];
@@ -124,18 +124,17 @@ function readAppVersion(root) {
     return { error: formatDiagnostic(relative, 1, `cannot read APP_VERSION source: ${error.message}`) };
   }
 
-  const lines = source.split(/\r?\n/);
-  const declarations = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    if (APP_VERSION_DECLARATION_RE.test(lines[index])) declarations.push({ line: index + 1, text: lines[index] });
-  }
+  const declarations = Array.from(source.matchAll(APP_VERSION_DECLARATION_RE), (match) => ({
+    offset: match.index,
+    line: source.slice(0, match.index).split(/\r?\n/).length,
+  }));
   if (declarations.length !== 1) {
     const line = declarations.length > 1 ? declarations[1].line : 1;
     return { error: formatDiagnostic(relative, line, `expected exactly one APP_VERSION declaration; found ${declarations.length}`) };
   }
 
   const declaration = declarations[0];
-  const match = APP_VERSION_VALUE_RE.exec(declaration.text);
+  const match = APP_VERSION_VALUE_RE.exec(source.slice(declaration.offset));
   if (!match || !APP_VERSION_RE.test(match[1])) {
     return { error: formatDiagnostic(relative, declaration.line, 'APP_VERSION declaration must contain a valid vX.Y.Z string') };
   }

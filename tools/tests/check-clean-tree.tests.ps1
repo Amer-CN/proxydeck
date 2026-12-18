@@ -70,7 +70,13 @@ try {
     Remove-Item -LiteralPath (Join-Path $tmp 'untracked.txt')
     Assert-Gate $true 'restored tree'
 
-    Write-Output 'check-clean-tree tests: 16/16 passed'
+    $unicodeName = 'tracked space ' + [string][char]0x4E2D + [char]0x6587 + '.txt'
+    [System.IO.File]::WriteAllText((Join-Path $tmp $unicodeName), 'unicode', [System.Text.Encoding]::UTF8)
+    Assert-Gate $false 'untracked filename with spaces and Chinese'
+    Remove-Item -LiteralPath (Join-Path $tmp $unicodeName)
+    Assert-Gate $true 'restored after Unicode filename'
+
+    Write-Output 'check-clean-tree tests: 18/18 passed'
 } finally {
     $resolved = [System.IO.Path]::GetFullPath($tmp)
     $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())

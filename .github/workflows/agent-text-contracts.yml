@@ -71,6 +71,7 @@ jobs:
           pwsh -NoProfile -File tools/tests/check-clean-tree.tests.ps1 -Root .
           pwsh -NoProfile -File tools/tests/build-rs-final-gate.tests.ps1 -Root .
           node tools/verify-agent-text.cjs --root .
+          node tools/check-changelog.cjs --root .
           node --test tools/tests/verify-agent-text.test.cjs
           node --test tools/tests/check-changelog.test.cjs
           node --test tools/tests/module-doc-contracts.test.cjs

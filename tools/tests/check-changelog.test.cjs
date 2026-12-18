@@ -144,6 +144,16 @@ test('requires an exact valid app version and title matching it', () => {
   assert.equal(validate(`${valid}\n\n## v4.11.0 · duplicate\n\n### 🚀 新功能\n\n- again`, APP_VERSION).ok, false);
   assert.equal(validate(valid.replace('v4.11.0', 'v4.11.x'), APP_VERSION).ok, false);
   assert.equal(validate(valid.replace('v4.11.0', 'v4.10.9'), APP_VERSION).ok, false);
+  assert.equal(validate(valid.replace('v4.11.0', 'v04.11.0'), 'v04.11.0').ok, false);
+  assert.equal(validate(valid.replace('v4.11.0', 'v04.11.0'), APP_VERSION).ok, false);
+  assert.equal(validate(valid.replace('v4.11.0', 'v0.1.0'), 'v0.1.0').ok, true);
+});
+
+test('CLI accepts harmless multiline APP_VERSION formatting', (t) => {
+  const root = makeRepo({ declarations: 'pub const APP_VERSION:\n    &str =\n    "v4.11.0"\n    ;' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const result = runCli(root);
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test('CLI requires one APP_VERSION declaration and reports file and line', (t) => {
@@ -265,8 +275,14 @@ test('Windows text-contract workflow runs only local Node and PowerShell checks'
   assert.match(workflow, /tools\/verify-agent-text\.cjs/);
   assert.match(workflow, /tools\/tests\/verify-agent-text\.test\.cjs/);
   assert.match(workflow, /tools\/tests\/check-clean-tree\.tests\.ps1/);
+  assert.match(workflow, /node tools\/check-changelog\.cjs --root \./);
   assert.doesNotMatch(workflow, /secrets\./i);
   assert.doesNotMatch(workflow, /(^|\s)(cargo|ProxyDeck|Start-Service|Start-Process|taskkill)\b/i);
+});
+
+test('local cognitive verifier runs real-root changelog validation', () => {
+  const verifier = fs.readFileSync(path.resolve(__dirname, '..', 'verify-cognitive-contracts.ps1'), 'utf8');
+  assert.match(verifier, /Invoke-Step 'CHANGELOG' \$node @\(\(Join-Path \$Root 'tools\/check-changelog\.cjs'\),'--root',\$Root\)/);
 });
 
 test('Windows text-contract workflow watches embedded UI and UI contract test paths', () => {
