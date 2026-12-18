@@ -380,7 +380,7 @@ The first Cargo attempt reused an existing shared target artifact compiled from 
 
 ## Additional source-metadata text audit (Task 6d)
 
-Beyond Markdown, current Cargo descriptions and source module comments were sampled for carried-forward migration-state text. Task 6d added narrow source-contract assertions before changing these statements (initial 8 pass / 6 fail; a newly added stale historical-count case then 13 pass / 1 fail); after corrections the expanded `module-doc-contracts` test suite is 14/14.
+Beyond Markdown, current Cargo descriptions and source module comments were sampled for carried-forward migration-state text. Task 6d added narrow source-contract assertions before changing these statements (initial 8 pass / 6 fail; after adding a guard for stale P7d-2 history, the suite was 13 pass / 1 fail); Task 6e removed the unsupported count, after which `module-doc-contracts` reached 14/14.
 
 - Root Cargo workspace comment now counts 10 `rs-*` members; GUI-dispatched package descriptions no longer claim they are test-only or unintegrated. `rs-proxy` is distinguished as GUI `-headless`, not a PluginDef entry.
 - `rs-bai/src/lib.rs` no longer says B.AI is absent from the GUI registry; `rs-codearts/src/lib.rs` now describes stable identity-based `x-ot-session-id`; `rs-gui/src/webview.rs` separates current 34 bindings (26 Go-compatible + 5 Rust plugin + 3 fax) from the historical Go reference (26+4+3).
@@ -396,7 +396,7 @@ Task 6d was committed as `b4ab763570cf0d270e4c28fe2b47084b1c3e1a35` (`docs: corr
 
 Offline crate checks recorded for that commit: CodeArts 74 pass; Tuanjie library 167 pass/1 ignored. GUI library result was 127 pass/1 fail because the existing `decrypts_a_go_written_blob` DPAPI fixture is not a valid PDAPI1 blob; no golden or fixture was changed. The test asserting the current 34 GUI bindings passed. This specific failure is preserved and is not represented as full-workspace verification.
 
-The first Task 6d draft described the P7d-2 initial workspace as “10 members”, which was not independently grounded. Task 6e checked Git history: commit `22ea286` created the root workspace with 8 members, while the current manifest has 10. The historical count was removed from Cargo comments (the current explicit ten-member list remains); the regression test prevents reintroducing a claimed P7d-2 count. This changes documentation/tests only, not code behavior.
+The first Task 6d draft incorrectly described the P7d-2 initial workspace as “10 members”. Task 6e verified from Git history that commit `22ea286` created the root workspace with 8 members (its parent had no root Cargo.toml), while the current manifest has 10. The historical count was removed from the current source comment; the regression test protects the current explicit ten-member manifest and rejects reintroduction of a drifting historical count. This changes documentation/tests only, not code behavior.
 
 ## Task 5b test-worktree behavior correction
 

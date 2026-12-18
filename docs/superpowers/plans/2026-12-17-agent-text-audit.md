@@ -225,6 +225,14 @@
 - [x] Run module-doc tests, `node --check`, and assigned focused Rust/plugin suites as recorded in Task 6b report. Docker build was not run because it was explicitly excluded.
 - [x] Commit only scoped files; unresolved source/upstream observations are recorded as limitations, not treated as completed fixes.
 
+## Task 6c：修正审阅发现的两处失效入口链接
+
+**Files:** Modify `docs/development-map.md`; update the corresponding deferred-minor status in `docs/agent-text-audit-report.md`.
+
+- [x] Replace the removed `CLAUDE.md` headings with current protection-boundary/Golden evidence and publish-authorization references.
+- [x] Update the audit report to mark both stale links fixed; targeted link check and `git diff --check` passed per Task 6c record.
+- [x] Commit only the two Markdown files; no code/service changes.
+
 **Post-implementation follow-up found additional stale Cargo/source metadata not included in the first module audit.** A follow-up may update only the comments/Cargo descriptions listed in Task 6d; do not broaden into README prose without a direct test/registry proof.
 
 ## Task 6d：纠正残留源码注释与crate metadata
@@ -238,20 +246,12 @@
 
 ## Task 6e：移除错误的历史workspace计数
 
-**Files:** Modify only the root `Cargo.toml` release-profile comment, its assertion in `tools/tests/module-doc-contracts.test.cjs`, and the Task 6d report wording.
+**Files:** Modify only the root `Cargo.toml` release-profile comment and its assertion in `tools/tests/module-doc-contracts.test.cjs`; record the verified historical correction in the final audit report.
 
-- [x] Use the repository history to verify the original P7d-2 workspace member count; do not infer a historical count from today's ten members. Verified `22ea286:Cargo.toml` had 8 members; no root Cargo file existed in its parent.
-- [x] Replace the unsupported/historical `10 members at P7d-2` phrase with a count-free explanation: non-root profiles were removed when the profile became workspace-level; avoid repeating a number that can drift.
-- [x] Update the Node test to assert the current root manifest has ten members and that the single `[profile.release]` is workspace-level, without locking a historical member count.
-- [x] Run `node --test tools/tests/module-doc-contracts.test.cjs` RED→GREEN, `git diff --check`; report the verified correction. Cargo/test changes committed as `c746477`; audit-report correction is included in final audit docs commit.
-
-## Task 6c：修正审阅发现的两处失效入口链接
-
-**Files:** Modify `docs/development-map.md`; update the corresponding deferred-minor status in `docs/agent-text-audit-report.md`.
-
-- [x] Replace the removed `CLAUDE.md` headings with current protection-boundary/Golden evidence and publish-authorization references.
-- [x] Update the audit report to mark both stale links fixed; targeted link check and `git diff --check` passed per Task 6c record.
-- [x] Commit only the two Markdown files; no code/service changes.
+- [x] Verify the historical P7d-2 manifest from Git history: commit `22ea286` added eight members; its parent had no root `Cargo.toml`.
+- [x] Remove the unsupported historical “P7d-2 initial 10 members” count; retain a count-free explanation of moving non-root profiles to the workspace-level profile.
+- [x] Keep the current-ten-member and single workspace release-profile assertions; do not lock the historical member count.
+- [x] RED 13/14; GREEN 14/14; committed the Cargo/test fix as `c746477`. The final audit report documents the verified history and current count.
 
 ## Task 7：生成完整审计报告
 
