@@ -159,6 +159,16 @@
 - [ ] Add the Windows CI workflow and verify YAML has no production secrets, no service commands and invokes only local tests.
 - [ ] Run `cargo test -p rs-gui --test release_sync --test ui_html`; expected all existing anchors/HTML checks pass.
 
+## Task 5b：保持UI合同测试不依赖Git历史
+
+**Files:** Modify `rs-gui/tests/ui_html.rs`; update Task 5 report/current audit report if they claim the Rust test invokes `git show`.
+
+- [ ] Remove the integration-test subprocess that calls `git show HEAD:app/ui.html`; keep the existing test comparing `UI_HTML`, working `app/ui.html`, SHA and byte length.
+- [ ] Keep `.gitattributes` raw-blob exceptions and the disposable autocrlf red/green test; keep the static local assertion that both UI paths have `-text`.
+- [ ] Add/retain a test proving working source bytes equal the embedded bytes and constants, without any external `git` executable or HEAD dependence; it must pass when a developer edits UI files and updates the constants before commit.
+- [ ] Run `cargo test -p rs-gui --locked --test ui_html` from both a normal checkout and a disposable `core.autocrlf=true` clone; expected all tests pass, independent of repository history state.
+- [ ] Do not modify `app/ui.html`, `rs-gui/ui.html`, version anchors or UI content. Commit the focused test/report-only corrections.
+
 ## Task 6：压缩根指令并校正文档事实
 
 **Files:**
@@ -192,6 +202,37 @@
 - [ ] Run `node tools/verify-agent-text.cjs --root .`; expected exit 0 and tracked PowerShell scan count >0.
 - [ ] Run the sync-ui selftests and cognitive-contract verifier’s local text/clean-tree gate group where feasible; do not run the full `verify-cognitive-contracts.ps1` Cargo matrix if it exceeds the scoped checks.
 
+## Task 6b：校正二级模块指南的已证实陈述
+
+**Files:**
+- Modify only source-verified current contradictions in `rs-codebuddy/README.md`, `rs-codearts/README.md`, `rs-comate/README.md`, `rs-qoder/README.md`, `rs-opencode/README.md`, `rs-gui/README.md`, `rs-proxy/README.md`, `plugins/codebuddy2api/README.md`, `plugins/tuanjie2api/README.md`, and the root `Cargo.toml` comments.
+- Modify `rs-opencode/src/discover.rs` only to correct the current-action comment if it contradicts tested default behavior.
+- Fix `plugins/codebuddy2api/Dockerfile` if the required imported module is omitted; add `tools/tests/module-doc-contracts.test.cjs` and add its file paths to Windows CI/`verify-cognitive-contracts.ps1`.
+- Do not change any service behavior, authentication, health payload, golden data or unsupported external claims.
+
+**Interfaces:**
+- Stable documented facts must point to code/tests or derive counts from source; tests cover only specifically confirmed regressions, not all prose.
+- CI path filters include Markdown guidance changes and the Docker/module-contract checks.
+- Health-response key exposure in the legacy Tuanjie Python plugin is a security-review finding only; this task must not alter that endpoint behavior.
+
+- [ ] Confirm each stale claim against the named Rust/Python source/tests from the module audit, including CodeBuddy `--desensitize`/stats status/test inventory, CodeArts `TM.00001041`/session-id statements, Comate fallback version, Qoder GUI registration, OpenCode test port/default discovery/config, GUI workspace/bridge counts, and COMMAND GUI dispatch.
+- [ ] Correct only contradictory current-state text; mark dated model/upstream measurements as historical observations and retain the distinction between test ports and GUI registered ports.
+- [ ] Correct `Cargo.toml` comments that claim 9 members when the manifest lists 10; remove duplicate counts where they are not needed. Correct any confirmed crate count in `rs-gui/README.md` the same way.
+- [ ] Replace OpenCode test command using production port 8784 with isolated test port `18784`; correct `src/discover.rs` comment to match `Transport::from_env` behavior and existing tests.
+- [ ] Fix `plugins/codebuddy2api/Dockerfile` COPY omission for `responses_projection.py` and add a static regression fixture/test that fails if any top-level local require target in the plugin's converter/adapter is absent from Docker COPY.
+- [ ] Correct the Python Tuanjie README: remove unsupported `CODELY_AUTH_DIR`; explain login JSON fields only as consumed by current source; label the hard-coded batch path as machine-local/non-portable; update dated UA/request-signing description with no credential values. Document that health output exposes a truncated configured key and remains loopback-only by default; do not change endpoint behavior.
+- [ ] Add minimal Node `node:test` regression checks for these fixed claims and assert the Windows workflow includes `**/*.md`, module contract tests, plugin Dockerfile and source-comment path changes. Avoid a brittle full-document line-count linter.
+- [ ] Run new module-doc tests; `node --check`; `docker build` is not run (no network/build); run current changelog, release_sync/ui_html, and relevant plugin unit tests where no live data/service is touched.
+- [ ] Commit only files named above; document any source/README fact that remains ambiguous or relies on dated upstream evidence.
+
+## Task 6c：修正审阅发现的两处失效入口链接
+
+**Files:** Modify `docs/development-map.md`; update the corresponding deferred-minor status in `docs/agent-text-audit-report.md`.
+
+- [ ] Replace `CLAUDE.md` “红线” heading reference with the current protection-boundary paragraph or Golden test links; replace “攒版发布” heading reference with the actual publish-authorization rule at the current root-file line.
+- [ ] Update the audit report from “deferred minor” to “fixed in Task 6c”; run a small link-existence check and `git diff --check`.
+- [ ] Commit only these two Markdown files; no code/service changes.
+
 ## Task 7：生成完整审计报告
 
 **Files:** Create `docs/agent-text-audit-report.md`.
@@ -207,7 +248,7 @@
 
 **Files:** all changed files from Tasks 3–7; no unrelated files.
 
-- [ ] Run Node selftests, PowerShell clean-tree/encoding selftests, `node tools/check-changelog.cjs --root .`, `cargo test -p rs-gui --test release_sync --test ui_html`, and `pwsh -File tools/verify-cognitive-contracts.ps1`.
+- [ ] Run Node selftests (changelog, text, module-doc contracts), PowerShell clean-tree/sync-ui selftests, `node tools/check-changelog.cjs --root .`, `node tools/verify-agent-text.cjs --root .`, and `cargo test -p rs-gui --locked --test release_sync --test ui_html`. Run `verify-cognitive-contracts.ps1` only if it can target an isolated temp log directory and the broad Cargo matrix has been explicitly assessed; otherwise state it was not run and why.
 - [ ] Run `git diff --check`; verify root size ≤4,096 bytes; confirm user-provided prompt remains unchanged and existing `simplify-project-handoff` worktree remains untouched.
 - [ ] Do **not** run `build-rs.ps1 -Final`, push, tag, release, or operate production services; the new clean-tree gate would intentionally refuse the dirty working tree.
 - [ ] Report every test command/exit, whether the pre-existing stale UI hash gate was repaired and verified, any remaining pre-existing workspace failures, all score medians, modifications, preserved cleanup candidates and unverified logging limits.

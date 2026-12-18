@@ -309,7 +309,7 @@ Task 6b 的实际落地范围以提交 `ad61778b91198b0b52b51ca3bc41f9ec8870e570
 | `.work/task-opencode-ui-install.md` | 3,959 | ignored | 已读，作分类审阅 | 高：安装细节和本机环境路径易过期；与 OpenCode 用户指南及 next 任务重叠。 |
 | `.work/task-qoder-live-models.md` | 3,410 | ignored | 已读，作分类审阅 | 很高：上游模型可用性变化快；与 Qoder README、模型/上游历史说明重叠。 |
 | `.work/task-qoder-perm.md` | 2,556 | ignored | 已读，作分类审阅 | 高：权限与安全设置需结合当前实现和人工判断；与 Qoder README、worker/security 说明重叠。 |
-| `.work/task-rust-rewrite.md` | 493,733 | 部分：5,841 行、130 个标题；正文 3020–5739 未读 | ignored | 未读区间及总体覆盖不完整；材料与多个模块任务、历史记录和当前实现可能重叠，不能据此判断全文时效或保留价值。 |
+| `.work/task-rust-rewrite.md` | 493,733 | ignored | 部分：5,841 行、130 个标题；正文 3020–5739 未读 | 未读区间及总体覆盖不完整；材料与多个模块任务、历史记录和当前实现可能重叠，不能据此判断全文时效或保留价值。 |
 | `.work/tls-fingerprint-2026-10-25.md` | 3,056 | ignored | 已读，作分类审阅 | 高：日期化 TLS/指纹观察可能因客户端或上游变化失效；与 model-intel、协议实现和测试证据重叠。 |
 | `CODELY.md` | 10,620 | ignored | 已读，作分类审阅 | 中高：本地说明中的流程/命令可能过期；与根项目规则及任务/执行记录重叠，不能仅因文件存在视为默认项目指令。 |
 | `.workbuddy-ai/memory/2026-09-14.md` | 1,070 | ignored | 已读，作分类审阅 | 高：日期化用户记忆可能不再适用；与本地任务上下文及项目规则可能重叠，不视为默认仓库指令。 |

@@ -32,6 +32,8 @@
 
 **PowerShell 编码扫描证据**：Task 4 的 verifier 按设计扫描所有已跟踪 `.ps1`，而不仅是新改的脚本。Task 6 当前报告将根 `CLAUDE.md` 缩短后，首次实际扫描发现另外两份现有无 BOM / 非 ASCII 文件：`tools/tests/sync-ui.tests.ps1` (3,103 bytes) 和 `tools/verify-cognitive-contracts.ps1` (8,313 bytes)。二者均依扫描规则属于已存在违规，已加入独立 Task 6a 只做 BOM 前缀修复与字节夹具验证；保留解码后的源代码不变。
 
+**UI 测试边界修正**：Task 5 添加的 raw `git show HEAD:app/ui.html` integration test 会令开发者对未提交的 UI+同步哈希变更跑 `cargo test` 时与 HEAD 旧 blob 比较，产生错误失败，也让非 Git archive 源包测试不可运行。EOL 的权威修复是 `.gitattributes -text` + disposable `autocrlf=true` checkout 红/绿 fixture；现有 `ui_html` 合同比较 working source/copy/常量已足够。Task 5b 因而删除仅依赖 HEAD 的 subprocess 测试，保留工作树字节/哈希/长度合同和静态属性测试。代价是 raw blob 对照只在独立 Git clone fixture 验证，不在每次 cargo test 中再跑。
+
 ## 文档编辑范围
 
 - 将 `CLAUDE.md` 从历史/架构百科压到不超过 4 KiB：保留未经用户确认不得停服/换装/真实请求/推送发布的边界、使用合成数据与回环端口、上游协议形态变更需先保存证据，以及指向 `docs/development-map.md` / 对应平台实测证据的入口；删除已自动检查的同步清单、旧 Go 事故和过期服务/账号状态、敏感种子值、生产端口示例。
@@ -41,6 +43,11 @@
 - 为 `docs/retro-2026-11-24.md` 增加可复现的截止提交/截止日期口径（如工具适用），或将“可重跑”限定为算法而非同一时间快照。
 - 将 `docs/cognitive-simplification-verification.md`、`PROGRESS.md` 和 `BLOCKED.md` 标为历史快照并去除状态误读；不可复核的 `.work` 日志不得声称仍存在。
 - 其他模块 README/黄金 README 全数列入 inventory；仅对经代码证据确认的现役误导性命令或重复指令作局部更正，不批量重写产品/历史说明。
+- 后续模块指南复核发现若干 tracked README 有与当前 Rust/插件源码相反的操作说法：只修有直接源码/测试证据的冲突，并添加窄范围 docs-contract tests；不借机压缩各模块的协议史或用户手册。
+- 发现 `plugins/codebuddy2api/Dockerfile` 未复制其 Python converter 必须导入的 `responses_projection.py`。在只读文件清单断言支持下补齐 COPY，避免 README 的 Docker quickstart 按现状可能 ImportError；不执行 Docker build/拉取镜像。
+- 在 `plugins/tuanjie2api` 用户手册只更正当前运行事实并提示本地 health/鉴权边界；health 返回敏感截断值的问题仅作为待用户安全复核，不改端点行为。
+- 模块 README 只修经过只读代码/测试核对的现役冲突：CodeBuddy 启动分流/501/test inventory、CodeArts 退避/会话派生、Comate 版本 fallback、Qoder GUI 集成、OpenCode 的测试端口/服务发现、GUI crate/bridge 计数、COMMAND GUI 实际 dispatch，以及 Python 插件中未实现的配置项和 Docker COPY 缺漏。未核实的上游/真人登录/协议能力保持日期限定或显式未核实。
+- 对新增静态模块文档合同测试采用窄断言，防止已经证实的冲突复发；不做全 README 逐句 lint。Docker 路径只静态核对，不下载镜像/执行网络构建。
 
 ## 受限消融预登记
 
